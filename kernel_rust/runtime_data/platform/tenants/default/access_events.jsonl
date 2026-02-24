@@ -1,0 +1,4 @@
+{"timestamp_ms":1771926879869,"tenant_id":"default","decision_id":"67acd680-add0-4da8-96c7-2b673d6ab8e7","endpoint":"/audit/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
+{"timestamp_ms":1771926879881,"tenant_id":"default","decision_id":"67acd680-add0-4da8-96c7-2b673d6ab8e7","endpoint":"/decisions/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
+{"timestamp_ms":1771931841911,"tenant_id":"default","decision_id":"4b3d3ede-ca2f-45c3-8233-c48cee2e8916","endpoint":"/audit/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
+{"timestamp_ms":1771931841924,"tenant_id":"default","decision_id":"4b3d3ede-ca2f-45c3-8233-c48cee2e8916","endpoint":"/decisions/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}

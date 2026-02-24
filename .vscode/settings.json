@@ -1,0 +1,4 @@
+{
+  "typescript.tsdk": "kernel_rust/src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}

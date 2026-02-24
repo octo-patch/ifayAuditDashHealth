@@ -1,0 +1,50 @@
+name: kernel-rust-ci
+
+on:
+  push:
+    paths:
+      - 'kernel_rust/**'
+      - 'ifay.cpp'
+      - 'CMakeLists.txt'
+      - '.github/workflows/kernel-rust-ci.yml'
+  pull_request:
+    paths:
+      - 'kernel_rust/**'
+      - 'ifay.cpp'
+      - 'CMakeLists.txt'
+      - '.github/workflows/kernel-rust-ci.yml'
+
+jobs:
+  windows-ci:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build ifay_ffi
+        run: cmake --build build --config Release --target ifay_ffi
+
+      - name: Cargo check
+        working-directory: kernel_rust
+        run: cargo check
+
+      - name: Cargo test (lib)
+        working-directory: kernel_rust
+        env:
+          PATH: C:\libtorch\libtorch\lib;${{ github.workspace }}\build\Release;${{ env.PATH }}
+        run: cargo test --lib -- --test-threads=1
+
+      - name: Smoke e2e
+        working-directory: kernel_rust
+        env:
+          PATH: C:\libtorch\libtorch\lib;${{ github.workspace }}\build\Release;${{ env.PATH }}
+        run: cargo test --lib kernel::core::tests::smoke_boot_run_checkpoint_restart_replay_verify -- --exact --test-threads=1

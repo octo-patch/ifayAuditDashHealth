@@ -1,0 +1,83 @@
+{
+  "upto_timestamp": 1771931841758,
+  "materialized_views": {
+    "causal": {
+      "edges": [
+        {
+          "container_id": 0,
+          "from_timestamp": 1771926879701,
+          "pid": 0,
+          "to_timestamp": 1771931841758
+        }
+      ]
+    },
+    "relational": {
+      "by_view": {
+        "0": {
+          "0": 0
+        }
+      }
+    },
+    "temporal": {
+      "by_timestamp": {
+        "1771926879701": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771926879701",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 0,
+            "shift_k": 0,
+            "timestamp": 1771926879701,
+            "view_id": 0
+          }
+        ],
+        "1771931841758": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771931841758",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 0,
+            "shift_k": 0,
+            "timestamp": 1771931841758,
+            "view_id": 0
+          }
+        ]
+      }
+    }
+  },
+  "by_container_last": [
+    {
+      "pid": 0,
+      "container_id": 0,
+      "last_timestamp": 1771931841758
+    }
+  ]
+}

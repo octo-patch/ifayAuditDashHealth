@@ -1,0 +1,13 @@
+case,passed,ms,delta_failures
+projection_bijection,1,0,0
+transport_shift_invertibility,1,0,0
+persistence_mapping_invertibility,1,0,0
+operator_defined_and_closed,1,0,0
+operator_runtime_scaling_bounded,1,1016,0
+temporal_kernel_determinism_persistence,1,1,0
+multi_view_consistency,1,6,0
+extended_transport_closure,1,0,0
+layer_rules_and_contracts,1,0,0
+runtime_max_ratio,1,0,0
+runtime_max_ratio_value,6.92689,runtime_max_ratio_opcode,186
+total_failures,0,total_cases,9,0
