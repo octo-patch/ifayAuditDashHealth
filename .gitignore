@@ -3,3 +3,6 @@
 venv/
 logs/
 *.log
+target/
+**/target/
+kernel_rust/target/
