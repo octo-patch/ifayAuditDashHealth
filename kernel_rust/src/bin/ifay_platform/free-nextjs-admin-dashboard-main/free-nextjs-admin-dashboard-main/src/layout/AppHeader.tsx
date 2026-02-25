@@ -1,27 +1,14 @@
 "use client";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
-import {
-  getViewModeConfig,
-  getViewModeEvents,
-  updateViewMode,
-  type ViewMode,
-  type ViewModeChangeEvent,
-} from "@/lib/ifayApi";
 import { useSidebar } from "@/context/SidebarContext";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useState } from "react";
 import platformLogo from "@/icons/health-temporal-audit-logo-transparent-clean.png";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
-  const [viewMode, setViewMode] = useState<ViewMode>("dev");
-  const [pendingMode, setPendingMode] = useState<ViewMode>("dev");
-  const [reason, setReason] = useState("Switching operational view mode");
-  const [isSaving, setIsSaving] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [latestEvent, setLatestEvent] = useState<ViewModeChangeEvent | null>(null);
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -33,52 +20,6 @@ const AppHeader: React.FC = () => {
 
   const toggleApplicationMenu = () => {
     setApplicationMenuOpen(!isApplicationMenuOpen);
-  };
-
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      try {
-        const [config, events] = await Promise.all([getViewModeConfig(), getViewModeEvents(1)]);
-        if (!mounted) return;
-        setViewMode(config.view_mode);
-        setPendingMode(config.view_mode);
-        setLatestEvent(events.items[0] || null);
-      } catch {
-        if (!mounted) return;
-        setStatusMessage("Unable to load runtime mode from API");
-      }
-    };
-    void load();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const modeLabel = useMemo(() => (viewMode === "safe" ? "Safe" : "Dev"), [viewMode]);
-
-  const applyModeChange = async () => {
-    if (!reason.trim()) {
-      setStatusMessage("Reason is required to change mode");
-      return;
-    }
-    setIsSaving(true);
-    setStatusMessage(null);
-    try {
-      const updated = await updateViewMode({
-        view_mode: pendingMode,
-        actor: "ui_operator",
-        reason: reason.trim(),
-      });
-      setViewMode(updated.view_mode);
-      const events = await getViewModeEvents(1);
-      setLatestEvent(events.items[0] || null);
-      setStatusMessage(`Mode updated to ${updated.view_mode}`);
-    } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : "Failed to update mode");
-    } finally {
-      setIsSaving(false);
-    }
   };
 
   return (
@@ -152,21 +93,6 @@ const AppHeader: React.FC = () => {
               />
             </svg>
           </button>
-
-          <div className="hidden lg:flex items-center gap-3">
-            <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-200">
-              Deterministic Trust Active
-            </span>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                viewMode === "safe"
-                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200"
-                  : "bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200"
-              }`}
-            >
-              View Mode: {modeLabel}
-            </span>
-          </div>
         </div>
         <div
           className={`${
@@ -175,41 +101,6 @@ const AppHeader: React.FC = () => {
         >
           <div className="flex flex-wrap items-center gap-2 2xsm:gap-3">
             <ThemeToggleButton />
-            <span className="rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-700 dark:border-gray-700 dark:text-gray-200">
-              {viewMode === "safe" ? "Safe projection active" : "Full forensic visibility"}
-            </span>
-            <select
-              value={pendingMode}
-              onChange={(event) => setPendingMode(event.target.value as ViewMode)}
-              className="rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-            >
-              <option value="dev">dev</option>
-              <option value="safe">safe</option>
-            </select>
-            <input
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              placeholder="reason"
-              className="w-56 rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-            />
-            <button
-              type="button"
-              onClick={applyModeChange}
-              disabled={isSaving}
-              className="rounded-lg bg-brand-600 px-2 py-1 text-xs font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSaving ? "Applying..." : "Apply Mode"}
-            </button>
-            {latestEvent && (
-              <span className="rounded-lg border border-gray-300 px-2 py-1 text-[11px] text-gray-700 dark:border-gray-700 dark:text-gray-200">
-                Last: {latestEvent.previous_mode}→{latestEvent.new_mode}
-              </span>
-            )}
-            {statusMessage && (
-              <span className="rounded-lg border border-gray-300 px-2 py-1 text-[11px] text-gray-700 dark:border-gray-700 dark:text-gray-200">
-                {statusMessage}
-              </span>
-            )}
           </div>
         </div>
       </div>

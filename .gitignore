@@ -6,3 +6,13 @@ logs/
 target/
 **/target/
 kernel_rust/target/
+
+# ML/model artifacts (prevent accidental oversized commits)
+pytorch_model.bin
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.pb

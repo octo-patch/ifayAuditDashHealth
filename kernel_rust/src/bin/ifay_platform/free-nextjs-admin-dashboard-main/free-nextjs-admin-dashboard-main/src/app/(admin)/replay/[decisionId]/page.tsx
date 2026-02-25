@@ -48,8 +48,8 @@ export default async function ReplayDetailPage({ params }: PageProps) {
     return null;
   }
 
-  const isDeterministic = replay.replay_status === "deterministic_verified";
-  const isAttested = replay.replay_status === "attested_only";
+  const isBaselineReused = replay.replay_status === "baseline_reused";
+  const isLegacyIncompatible = replay.replay_status === "legacy_incompatible";
 
   return (
     <div className="space-y-6">
@@ -86,18 +86,18 @@ export default async function ReplayDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={`rounded-full px-3 py-1 text-sm font-medium ${
-              isDeterministic
+              isBaselineReused
                 ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-200"
-                : isAttested
-                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
-                  : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-200"
+                : isLegacyIncompatible
+                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200"
+                  : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
             }`}
           >
-            {isDeterministic
-              ? "Deterministic Verified"
-              : isAttested
-                ? "Attested External"
-                : "Replay Mismatch"}
+            {isBaselineReused
+              ? "Attested Baseline"
+              : isLegacyIncompatible
+                ? "Legacy Baseline (Not Comparable)"
+                : "Replay Review"}
           </span>
           <span className="text-sm text-gray-600 dark:text-gray-300">
             Strategy: {replay.replay_strategy}

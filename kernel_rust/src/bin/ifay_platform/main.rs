@@ -24,6 +24,7 @@ use models::{
     ListDecisionsQuery, ListDecisionsResponse, ListModelsQuery, ListModelsResponse,
     MetricSnapshotsQuery, MetricSnapshotsResponse, ModelVersionsResponse, OutcomeIngestRequest,
     OutcomeIngestResponse, RegisterModelRequest, RegisterModelResponse, ReplayResponse,
+    ReinferenceReplayResponse,
     ComputePhase3AnalyticsRequest, ComputePhase3AnalyticsResponse, Phase3AnalyticsQuery,
     Phase3AnalyticsResponse,
     ComputePhase6StressRequest, ComputePhase6StressResponse,
@@ -49,8 +50,11 @@ struct AppState {
 
 #[tokio::main]
 async fn main() {
-    if let Err(error) = env::set_current_dir(env!("CARGO_MANIFEST_DIR")) {
-        panic!("failed to set process cwd to manifest dir: {error}");
+    // Use IFAY_PLATFORM_CWD if set (desktop app), otherwise fall back to compile-time manifest dir
+    let target_dir = env::var("IFAY_PLATFORM_CWD")
+        .unwrap_or_else(|_| env!("CARGO_MANIFEST_DIR").to_string());
+    if let Err(error) = env::set_current_dir(&target_dir) {
+        eprintln!("warning: could not set cwd to {target_dir}: {error}");
     }
 
     let host = env::var("IFAY_PLATFORM_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
@@ -122,6 +126,7 @@ async fn main() {
             get(get_decision_artifact),
         )
         .route("/replay/{decision_id}", get(replay))
+        .route("/replay/{decision_id}/reinference", post(reinference))
         .route("/audit/{decision_id}", get(audit))
         .route("/audit/chain", get(audit_chain))
         .route("/files/serve", get(serve_local_file))
@@ -497,6 +502,17 @@ async fn replay(
 ) -> Response {
     match state.platform.replay(&query.tenant_id, &decision_id) {
         Ok(response) => ok_json::<ReplayResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn reinference(
+    State(state): State<AppState>,
+    Path(decision_id): Path<String>,
+    Query(query): Query<TenantQuery>,
+) -> Response {
+    match state.platform.reinference(&query.tenant_id, &decision_id) {
+        Ok(response) => ok_json::<ReinferenceReplayResponse>(response).into_response(),
         Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
     }
 }

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block oversized staged files before commit.
+MAX_BYTES=$((100 * 1024 * 1024))
+
+status=0
+
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  [ ! -f "$file" ] && continue
+
+  size=$(wc -c <"$file" | tr -d '[:space:]')
+  if [ "$size" -gt "$MAX_BYTES" ]; then
+    echo "ERROR: '$file' is larger than 100MB (${size} bytes)."
+    echo "       Use Git LFS or keep it out of Git-tracked files."
+    status=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ "$status" -ne 0 ]; then
+  echo "Commit blocked by pre-commit large-file policy."
+  exit 1
+fi

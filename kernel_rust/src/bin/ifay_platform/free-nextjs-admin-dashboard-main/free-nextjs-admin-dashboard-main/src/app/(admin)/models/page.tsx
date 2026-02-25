@@ -44,12 +44,6 @@ export default async function ModelsPage() {
               Tenant {defaultTenantId} · immutable model versions with execution visibility
             </p>
           </div>
-          <Link
-            href="/models/register"
-            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            Register Model Wizard
-          </Link>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
           <span className="rounded-full bg-green-100 px-3 py-1 text-green-700 dark:bg-green-900/30 dark:text-green-200">

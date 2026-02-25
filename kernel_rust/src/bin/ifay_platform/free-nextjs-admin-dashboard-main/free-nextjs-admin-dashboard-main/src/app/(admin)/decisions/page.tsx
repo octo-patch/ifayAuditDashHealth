@@ -164,11 +164,11 @@ export default async function DecisionsPage({ searchParams }: PageProps) {
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                        item.replay_status === "deterministic_verified"
+                        item.replay_status === "baseline_reused"
                           ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-200"
-                          : item.replay_status === "attested_only"
-                            ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
-                          : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-200"
+                          : item.replay_status === "legacy_incompatible"
+                            ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200"
+                          : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200"
                       }`}
                     >
                       {item.replay_status}

@@ -731,6 +731,105 @@ pub struct ReplayResponse {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceFieldDrift {
+    pub field_name: String,
+    pub original_value: Value,
+    pub reinference_value: Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub drift_amount: Option<f64>,
+    pub drift_direction: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceTimelineStep {
+    pub step_number: usize,
+    pub stage: String,
+    pub status: String,
+    pub description: String,
+    pub timestamp_ms: u64,
+    pub duration_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceDataQualityWarning {
+    pub severity: String,
+    pub category: String,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceConfidenceContext {
+    pub score: f64,
+    pub threshold: f64,
+    pub margin: f64,
+    pub above_threshold: bool,
+    pub risk_level: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceReproducibilityEnvelope {
+    pub model_version_hash: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_name: Option<String>,
+    pub model_registered_at_ms: u64,
+    pub runtime_target: String,
+    pub execution_mode: String,
+    pub adapter_hint: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_endpoint: Option<String>,
+    pub timeout_ms: u64,
+    pub max_retries: u8,
+    pub numeric_precision_digits: u32,
+    pub replay_policy: String,
+    pub rollout_stage: String,
+    pub canary_percentage: u8,
+    pub decision_threshold: f64,
+    pub platform_version: String,
+    pub replay_performed_at_ms: u64,
+    pub deterministic_guarantee: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReinferenceReplayResponse {
+    pub tenant_id: String,
+    pub decision_id: String,
+    pub model_id: String,
+    pub model_name: Option<String>,
+    pub execution_mode: String,
+    pub runtime_target: String,
+    pub reinference_endpoint_called: String,
+    pub reinference_http_status: u16,
+    pub reinference_latency_ms: u64,
+    pub model_hash_at_decision_time: String,
+    pub model_hash: String,
+    pub model_hash_match: bool,
+    pub original_score: f64,
+    pub reinference_score: f64,
+    pub score_drift: f64,
+    pub drift_status: String,
+    pub outputs_match: bool,
+    pub original_fingerprint: String,
+    pub reinference_fingerprint: String,
+    pub original_event_time_ms: u64,
+    pub reinference_timestamp_ms: u64,
+    pub original_input: Value,
+    pub reinference_request_payload: Value,
+    pub original_output: Value,
+    pub reinference_output: Value,
+    pub field_drifts: Vec<ReinferenceFieldDrift>,
+    pub explanation: String,
+    pub decision_timeline: Vec<ReinferenceTimelineStep>,
+    pub data_quality_warnings: Vec<ReinferenceDataQualityWarning>,
+    pub confidence_context: ReinferenceConfidenceContext,
+    pub reproducibility_envelope: ReinferenceReproducibilityEnvelope,
+    pub provenance: ProvenanceContext,
+    pub clinical_context: ClinicalContext,
+    pub compliance: ComplianceContext,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct AuditResponse {
     pub tenant_id: String,
     pub decision_id: String,

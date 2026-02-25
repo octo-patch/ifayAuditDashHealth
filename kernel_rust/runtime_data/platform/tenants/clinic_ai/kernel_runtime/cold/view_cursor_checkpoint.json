@@ -1,5 +1,5 @@
 {
-  "upto_timestamp": 1771993446694,
+  "upto_timestamp": 1771994995914,
   "materialized_views": {
     "causal": {
       "edges": [
@@ -560,6 +560,12 @@
           "from_timestamp": 1771992771105,
           "pid": 3576950352725905991,
           "to_timestamp": 1771993446694
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771993446694,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771994995914
         }
       ]
     },
@@ -3005,6 +3011,31 @@
             "timestamp": 1771993446694,
             "view_id": 7332
           }
+        ],
+        "1771994995914": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771994995914",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 77,
+            "old_state": 154,
+            "op_code": 2,
+            "param": 136,
+            "pid": 3576950352725905991,
+            "shift_k": 7,
+            "timestamp": 1771994995914,
+            "view_id": 7332
+          }
         ]
       }
     }
@@ -3013,7 +3044,7 @@
     {
       "pid": 3576950352725905991,
       "container_id": 7332,
-      "last_timestamp": 1771993446694
+      "last_timestamp": 1771994995914
     },
     {
       "pid": 3576950352725905991,

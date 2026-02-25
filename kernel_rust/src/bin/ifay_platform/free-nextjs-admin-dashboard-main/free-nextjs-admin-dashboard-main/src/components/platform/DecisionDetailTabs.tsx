@@ -92,7 +92,7 @@ export default function DecisionDetailTabs({ detail }: Props) {
               <DataRow label="Model Version Status" value={detail.summary.model_version_status} />
               <DataRow label="Compliance Status" value={detail.summary.compliance_status} />
               <DataRow label="Consent Status" value={detail.summary.consent_status} />
-              <DataRow label="Alteration Check" value={detail.summary.was_altered ? "altered_or_mismatch" : "not_altered"} />
+              <DataRow label="Alteration Check" value={detail.summary.was_altered ? "altered_or_changed" : "not_altered"} />
               <DataRow
                 label="Model Hash"
                 value={detail.summary.model_hash}

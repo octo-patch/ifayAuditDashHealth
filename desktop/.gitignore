@@ -1,0 +1,5 @@
+node_modules/
+staged/
+release/
+dist/
+*.log

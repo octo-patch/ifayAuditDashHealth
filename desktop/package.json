@@ -1,0 +1,76 @@
+{
+  "name": "htas-platform",
+  "version": "1.0.0",
+  "description": "Htas — Clinical AI Governance & Replay Platform",
+  "author": "Htas",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:rust": "cd ../kernel_rust && cargo build --release --bin ifay_platform",
+    "build:dashboard": "cd ../kernel_rust/src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main && npm run build",
+    "stage": "node scripts/stage.js",
+    "dist": "npm run build:rust && npm run build:dashboard && npm run stage && electron-builder",
+    "dist:win": "npm run build:rust && npm run build:dashboard && npm run stage && electron-builder --win",
+    "dist:mac": "npm run build:rust && npm run build:dashboard && npm run stage && electron-builder --mac",
+    "dist:linux": "npm run build:rust && npm run build:dashboard && npm run stage && electron-builder --linux",
+    "dev": "electron .",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "electron-log": "^5.1.7",
+    "get-port": "^7.1.0"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.htas.platform",
+    "productName": "Htas Platform",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "staged/backend",
+        "to": "backend",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "staged/dashboard",
+        "to": "dashboard",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "staged/integrity-manifest.json",
+        "to": "integrity-manifest.json"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.medical"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "assets/icon.png",
+      "category": "Science"
+    }
+  }
+}
