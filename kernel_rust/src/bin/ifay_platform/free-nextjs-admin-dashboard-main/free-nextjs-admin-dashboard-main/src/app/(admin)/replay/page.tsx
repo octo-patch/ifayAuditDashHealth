@@ -86,7 +86,7 @@ export default async function ReplayIndexPage({ searchParams }: PageProps) {
                       href={`/replay/${encodeURIComponent(item.decision_id)}`}
                       className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700"
                     >
-                      Open Replay
+                      Replay
                     </Link>
                   </td>
                 </tr>

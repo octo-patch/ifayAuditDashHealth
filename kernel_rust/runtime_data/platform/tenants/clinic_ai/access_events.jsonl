@@ -32,3 +32,4 @@
 {"timestamp_ms":1771932332622,"tenant_id":"clinic_ai","decision_id":"fbbc9245-ce2d-4a27-9e67-76592d50bcca","endpoint":"/decisions/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
 {"timestamp_ms":1771932354053,"tenant_id":"clinic_ai","decision_id":"fbbc9245-ce2d-4a27-9e67-76592d50bcca","endpoint":"/audit/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
 {"timestamp_ms":1771932354061,"tenant_id":"clinic_ai","decision_id":"fbbc9245-ce2d-4a27-9e67-76592d50bcca","endpoint":"/decisions/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}
+{"timestamp_ms":1771993901940,"tenant_id":"clinic_ai","decision_id":"ff87c45d-a8a4-4167-8758-6b1b79fb238a","endpoint":"/audit/{decision_id}","view_mode":"dev","projection_applied":false,"redacted_fields":[]}

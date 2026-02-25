@@ -847,6 +847,121 @@ export function toJsonDownload(name: string, payload: unknown): string {
   return `${dataUri}#${encodeURIComponent(name)}`;
 }
 
+export type DataQualityWarning = {
+  severity: string;
+  category: string;
+  message: string;
+  field?: string;
+};
+
+export type ConfidenceContext = {
+  score: number;
+  threshold: number;
+  margin: number;
+  above_threshold: boolean;
+  risk_level: string;
+};
+
+export type DecisionTimelineStep = {
+  step_number: number;
+  stage: string;
+  status: string;
+  description: string;
+  timestamp_ms: number;
+  duration_ms: number;
+};
+
+export type ReproducibilityEnvelope = {
+  model_version_hash: string;
+  model_name: string | null;
+  model_registered_at_ms: number;
+  runtime_target: string;
+  execution_mode: string;
+  adapter_hint: string;
+  external_endpoint?: string;
+  timeout_ms: number;
+  max_retries: number;
+  numeric_precision_digits: number;
+  replay_policy: string;
+  rollout_stage: string;
+  canary_percentage: number;
+  decision_threshold: number;
+  platform_version: string;
+  replay_performed_at_ms: number;
+  deterministic_guarantee: boolean;
+};
+
+export type ReinferenceReplayResponse = {
+  tenant_id: string;
+  decision_id: string;
+  model_id: string;
+  model_name: string | null;
+  execution_mode: ExecutionMode;
+  runtime_target: RuntimeTarget;
+  reinference_endpoint_called: string;
+  reinference_http_status: number;
+  reinference_latency_ms: number;
+  model_hash_at_decision_time: string;
+  model_hash: string;
+  model_hash_match: boolean;
+  original_score: number;
+  reinference_score: number;
+  score_drift: number;
+  drift_status: string;
+  outputs_match: boolean;
+  original_fingerprint: string;
+  reinference_fingerprint: string;
+  original_event_time_ms: number;
+  reinference_timestamp_ms: number;
+  original_input: unknown;
+  reinference_request_payload: unknown;
+  original_output: unknown;
+  reinference_output: unknown;
+  field_drifts: Array<{
+    field_name: string;
+    original_value: unknown;
+    reinference_value: unknown;
+    drift_amount?: number;
+    drift_direction: string;
+  }>;
+  explanation: string;
+  decision_timeline: DecisionTimelineStep[];
+  data_quality_warnings: DataQualityWarning[];
+  confidence_context: ConfidenceContext;
+  reproducibility_envelope: ReproducibilityEnvelope;
+  provenance: {
+    actor_id: string;
+    actor_role: string;
+    source_system: string;
+    request_id: string;
+    purpose_of_use: string;
+    triggered_at_ms: number;
+  };
+  clinical_context: {
+    patient_pseudonym?: string;
+    encounter_id?: string;
+    order_id?: string;
+  };
+  compliance: {
+    policy_version: string;
+    consent_status: string;
+    compliant: boolean;
+    failed_rules: string[];
+    reviewer_id?: string;
+    override_reason?: string;
+    evaluated_at_ms: number;
+  };
+};
+
+export type AuditExportReport = {
+  tenant_id: string;
+  decision_id: string;
+  model_id: string;
+  audit: AuditResponse;
+  reinference?: ReinferenceReplayResponse;
+  exported_at_ms: number;
+};
+
 export function formatDateTime(ms: number | null | undefined): string {
   if (!ms) return "—";
   return new Date(ms).toLocaleString();

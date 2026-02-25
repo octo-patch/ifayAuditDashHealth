@@ -381,13 +381,16 @@ function resolveImageSource(payload: unknown): string | null {
   return null;
 }
 
+const fileApiBase =
+  process.env.NEXT_PUBLIC_IFAY_API_BASE_URL || "http://127.0.0.1:8090";
+
 function toFileUrl(pathValue: string): string {
   if (pathValue.startsWith("http://") || pathValue.startsWith("https://")) {
     return pathValue;
   }
 
   // Use backend file serving endpoint instead of file:// URLs (blocked by browsers)
-  return `http://localhost:8090/files/serve?path=${encodeURIComponent(pathValue)}`;
+  return `${fileApiBase}/files/serve?path=${encodeURIComponent(pathValue)}`;
 }
 
 function TablePreview({ value, fallback }: { value: unknown; fallback: unknown }) {

@@ -1,5 +1,5 @@
 {
-  "upto_timestamp": 1771932379302,
+  "upto_timestamp": 1771993446694,
   "materialized_views": {
     "causal": {
       "edges": [
@@ -230,13 +230,352 @@
           "from_timestamp": 1771932353929,
           "pid": 3576950352725905991,
           "to_timestamp": 1771932379302
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771932379302,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771932638180
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771932638180,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771933353094
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771933353094,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771933374210
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771933374210,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771934215683
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771934215683,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771934251850
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771934251850,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771935322230
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771935322230,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771936255171
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771936255171,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771936275587
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771936275587,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771936809258
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771936809258,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771937340960
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771937340960,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771937552062
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771937552062,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771937875106
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771937875106,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771950747749
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771950747749,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771950872324
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771950872324,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771950893372
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771950893372,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771950902460
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771950902460,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771950909239
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771950909239,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771951258632
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771951258632,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771964539917
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771964539917,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771967868445
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771967868445,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771967911832
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771967911832,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771967987469
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771967987469,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771971003986
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771971003986,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771972570015
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771972570015,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771972646604
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771972646604,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771973752261
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771973752261,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771973773102
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771973773102,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771974074551
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771974074551,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771974507735
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771974507735,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771975376007
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771975376007,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771975572107
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771975572107,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771975843984
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771975843984,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771975961036
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771975961036,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771976870303
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771976870303,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771977009272
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771977009272,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771977132692
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771977132692,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771977142029
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771977142029,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771978183313
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771978183313,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771978609948
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771978609948,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771978630771
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771980525660,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771980537063
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771980537063,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981031083
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981031083,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981072246
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981072246,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981133888
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981133888,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981137310
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981137310,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981201476
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981201476,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981237800
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981237800,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771981237948
+        },
+        {
+          "container_id": 39730,
+          "from_timestamp": 1771983838064,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771983997705
+        },
+        {
+          "container_id": 0,
+          "from_timestamp": 1771981237948,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771984128962
+        },
+        {
+          "container_id": 39730,
+          "from_timestamp": 1771983997705,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771984141993
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771978630771,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771991579610
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771991579610,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771991610952
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771991610952,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771992771105
+        },
+        {
+          "container_id": 7332,
+          "from_timestamp": 1771992771105,
+          "pid": 3576950352725905991,
+          "to_timestamp": 1771993446694
         }
       ]
     },
     "relational": {
       "by_view": {
+        "0": {
+          "0": 0
+        },
+        "39730": {
+          "39730": 142
+        },
+        "39751": {
+          "39751": 133
+        },
         "7332": {
-          "7332": 236
+          "7332": 77
         }
       }
     },
@@ -1216,6 +1555,1456 @@
             "timestamp": 1771932379302,
             "view_id": 7332
           }
+        ],
+        "1771932638180": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771932638180",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771932638180,
+            "view_id": 7332
+          }
+        ],
+        "1771933353094": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771933353094",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771933353094,
+            "view_id": 7332
+          }
+        ],
+        "1771933374210": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771933374210",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 40,
+            "op_code": 2,
+            "param": 101,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771933374210,
+            "view_id": 7332
+          }
+        ],
+        "1771934215683": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771934215683",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 40,
+            "op_code": 2,
+            "param": 101,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771934215683,
+            "view_id": 7332
+          }
+        ],
+        "1771934251850": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771934251850",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771934251850,
+            "view_id": 7332
+          }
+        ],
+        "1771935322230": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771935322230",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771935322230,
+            "view_id": 7332
+          }
+        ],
+        "1771936255171": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771936255171",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771936255171,
+            "view_id": 7332
+          }
+        ],
+        "1771936275587": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771936275587",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771936275587,
+            "view_id": 7332
+          }
+        ],
+        "1771936809258": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771936809258",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771936809258,
+            "view_id": 7332
+          }
+        ],
+        "1771937340960": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771937340960",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771937340960,
+            "view_id": 7332
+          }
+        ],
+        "1771937552062": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771937552062",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771937552062,
+            "view_id": 7332
+          }
+        ],
+        "1771937875106": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771937875106",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771937875106,
+            "view_id": 7332
+          }
+        ],
+        "1771950747749": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771950747749",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771950747749,
+            "view_id": 7332
+          }
+        ],
+        "1771950872324": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771950872324",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 120,
+            "old_state": 195,
+            "op_code": 2,
+            "param": 179,
+            "pid": 3576950352725905991,
+            "shift_k": 2,
+            "timestamp": 1771950872324,
+            "view_id": 7332
+          }
+        ],
+        "1771950893372": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771950893372",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771950893372,
+            "view_id": 7332
+          }
+        ],
+        "1771950902460": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771950902460",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771950902460,
+            "view_id": 7332
+          }
+        ],
+        "1771950909239": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771950909239",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771950909239,
+            "view_id": 7332
+          }
+        ],
+        "1771951258632": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771951258632",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 40,
+            "op_code": 2,
+            "param": 101,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771951258632,
+            "view_id": 7332
+          }
+        ],
+        "1771964539917": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771964539917",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771964539917,
+            "view_id": 7332
+          }
+        ],
+        "1771967868445": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771967868445",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771967868445,
+            "view_id": 7332
+          }
+        ],
+        "1771967911832": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771967911832",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771967911832,
+            "view_id": 7332
+          }
+        ],
+        "1771967987469": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771967987469",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771967987469,
+            "view_id": 7332
+          }
+        ],
+        "1771971003986": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771971003986",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771971003986,
+            "view_id": 7332
+          }
+        ],
+        "1771972570015": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771972570015",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771972570015,
+            "view_id": 7332
+          }
+        ],
+        "1771972646604": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771972646604",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771972646604,
+            "view_id": 7332
+          }
+        ],
+        "1771973752261": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771973752261",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771973752261,
+            "view_id": 7332
+          }
+        ],
+        "1771973773102": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771973773102",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771973773102,
+            "view_id": 7332
+          }
+        ],
+        "1771974074551": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771974074551",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771974074551,
+            "view_id": 7332
+          }
+        ],
+        "1771974507735": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771974507735",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771974507735,
+            "view_id": 7332
+          }
+        ],
+        "1771975376007": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771975376007",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771975376007,
+            "view_id": 7332
+          }
+        ],
+        "1771975572107": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771975572107",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771975572107,
+            "view_id": 7332
+          }
+        ],
+        "1771975843984": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771975843984",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771975843984,
+            "view_id": 7332
+          }
+        ],
+        "1771975961036": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771975961036",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771975961036,
+            "view_id": 7332
+          }
+        ],
+        "1771976870303": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771976870303",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771976870303,
+            "view_id": 7332
+          }
+        ],
+        "1771977009272": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771977009272",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771977009272,
+            "view_id": 7332
+          }
+        ],
+        "1771977132692": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771977132692",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771977132692,
+            "view_id": 7332
+          }
+        ],
+        "1771977142029": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771977142029",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771977142029,
+            "view_id": 7332
+          }
+        ],
+        "1771978183313": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771978183313",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771978183313,
+            "view_id": 7332
+          }
+        ],
+        "1771978609948": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771978609948",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771978609948,
+            "view_id": 7332
+          }
+        ],
+        "1771978630771": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771978630771",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 236,
+            "old_state": 59,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 1,
+            "timestamp": 1771978630771,
+            "view_id": 7332
+          }
+        ],
+        "1771980525660": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771980525660",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771980525660,
+            "view_id": 0
+          }
+        ],
+        "1771980537063": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771980537063",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771980537063,
+            "view_id": 0
+          }
+        ],
+        "1771981031083": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981031083",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981031083,
+            "view_id": 0
+          }
+        ],
+        "1771981072246": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981072246",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981072246,
+            "view_id": 0
+          }
+        ],
+        "1771981133888": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981133888",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981133888,
+            "view_id": 0
+          }
+        ],
+        "1771981137310": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981137310",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981137310,
+            "view_id": 0
+          }
+        ],
+        "1771981201476": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981201476",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981201476,
+            "view_id": 0
+          }
+        ],
+        "1771981237800": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981237800",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981237800,
+            "view_id": 0
+          }
+        ],
+        "1771981237948": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771981237948",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771981237948,
+            "view_id": 0
+          }
+        ],
+        "1771983838064": [
+          {
+            "container_id": 39730,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771983838063",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 128,
+            "old_state": 109,
+            "op_code": 2,
+            "param": 183,
+            "pid": 3576950352725905991,
+            "shift_k": 6,
+            "timestamp": 1771983838064,
+            "view_id": 39730
+          }
+        ],
+        "1771983997705": [
+          {
+            "container_id": 39730,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771983997125",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 142,
+            "old_state": 31,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 6,
+            "timestamp": 1771983997705,
+            "view_id": 39730
+          }
+        ],
+        "1771984128962": [
+          {
+            "container_id": 0,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "derivative",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771984128962",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 0,
+            "op_code": 0,
+            "param": 0,
+            "pid": 3576950352725905991,
+            "shift_k": 0,
+            "timestamp": 1771984128962,
+            "view_id": 0
+          }
+        ],
+        "1771984141993": [
+          {
+            "container_id": 39730,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771984141993",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 142,
+            "old_state": 31,
+            "op_code": 2,
+            "param": 57,
+            "pid": 3576950352725905991,
+            "shift_k": 6,
+            "timestamp": 1771984141993,
+            "view_id": 39730
+          }
+        ],
+        "1771991381437": [
+          {
+            "container_id": 39751,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771991380165",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 133,
+            "old_state": 22,
+            "op_code": 2,
+            "param": 176,
+            "pid": 3576950352725905991,
+            "shift_k": 6,
+            "timestamp": 1771991381437,
+            "view_id": 39751
+          }
+        ],
+        "1771991579610": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771991575548",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 0,
+            "old_state": 41,
+            "op_code": 2,
+            "param": 95,
+            "pid": 3576950352725905991,
+            "shift_k": 6,
+            "timestamp": 1771991579610,
+            "view_id": 7332
+          }
+        ],
+        "1771991610952": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771991607570",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 77,
+            "old_state": 154,
+            "op_code": 2,
+            "param": 136,
+            "pid": 3576950352725905991,
+            "shift_k": 7,
+            "timestamp": 1771991610952,
+            "view_id": 7332
+          }
+        ],
+        "1771992771105": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771992771105",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 77,
+            "old_state": 154,
+            "op_code": 2,
+            "param": 136,
+            "pid": 3576950352725905991,
+            "shift_k": 7,
+            "timestamp": 1771992771105,
+            "view_id": 7332
+          }
+        ],
+        "1771993446694": [
+          {
+            "container_id": 7332,
+            "lifted_numeric": false,
+            "metadata": {
+              "global_op": "persistence",
+              "global_param": "0",
+              "global_source": "dynamic_ctx",
+              "plan_index": "0",
+              "shift_mode": "0",
+              "shift_seed": "0",
+              "trace_id": "1771993446694",
+              "use_kernel_shift": "false",
+              "use_shared_buffer": "false"
+            },
+            "new_state": 77,
+            "old_state": 154,
+            "op_code": 2,
+            "param": 136,
+            "pid": 3576950352725905991,
+            "shift_k": 7,
+            "timestamp": 1771993446694,
+            "view_id": 7332
+          }
         ]
       }
     }
@@ -1224,7 +3013,22 @@
     {
       "pid": 3576950352725905991,
       "container_id": 7332,
-      "last_timestamp": 1771932379302
+      "last_timestamp": 1771993446694
+    },
+    {
+      "pid": 3576950352725905991,
+      "container_id": 39730,
+      "last_timestamp": 1771984141993
+    },
+    {
+      "pid": 3576950352725905991,
+      "container_id": 0,
+      "last_timestamp": 1771984128962
+    },
+    {
+      "pid": 3576950352725905991,
+      "container_id": 39751,
+      "last_timestamp": 1771991381437
     }
   ]
 }

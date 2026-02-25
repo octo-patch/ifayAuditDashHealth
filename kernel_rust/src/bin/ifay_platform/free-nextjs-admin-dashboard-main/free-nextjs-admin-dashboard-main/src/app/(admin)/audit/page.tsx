@@ -168,7 +168,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
                 <th className="px-4 py-3 font-medium">Timestamp</th>
                 <th className="px-4 py-3 font-medium">Model</th>
                 <th className="px-4 py-3 font-medium">Runtime</th>
-                <th className="px-4 py-3 font-medium">Action</th>
+                <th className="w-44 px-4 py-3 font-medium whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -176,14 +176,14 @@ export default async function AuditPage({ searchParams }: PageProps) {
                 <tr key={item.decision_id} className="border-t border-gray-200 dark:border-gray-800">
                   <td className="px-4 py-3 font-mono text-xs">{item.decision_id}</td>
                   <td className="px-4 py-3">{formatDateTime(item.timestamp_ms)}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{item.model_id}</td>
-                  <td className="px-4 py-3 text-xs">
+                  <td className="px-4 py-3 font-mono text-xs break-all">{item.model_id}</td>
+                  <td className="px-4 py-3 text-xs break-words">
                     {item.execution_mode} · {item.runtime_target} · {item.runtime_status}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="w-44 px-4 py-3 whitespace-nowrap">
                     <Link
                       href={`/audit?decision_id=${encodeURIComponent(item.decision_id)}`}
-                      className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                      className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 whitespace-nowrap hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
                       Select for Export
                     </Link>

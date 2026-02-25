@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AnalyticsVisuals from "@/components/platform/AnalyticsVisuals";
+import AnalyticsBlueprintControls from "@/components/platform/AnalyticsBlueprintControls";
 import {
   defaultTenantId,
   formatDateTime,
@@ -17,15 +18,27 @@ export const metadata: Metadata = {
   description: "Operational, fairness, governance, and stress-testing visualization",
 };
 
-export default async function AnalyticsPage() {
+type PageProps = {
+  searchParams: Promise<{
+    model_id?: string;
+    risk_tier?: string;
+    clinical_unit?: string;
+  }>;
+};
+
+export default async function AnalyticsPage({ searchParams }: PageProps) {
+  const filters = await searchParams;
+
   const modelResult = await getModels(defaultTenantId).catch((error) => ({
     error: error instanceof Error ? error.message : "Failed to load models",
     items: [],
   }));
 
-  const selectedModelId = "items" in modelResult && modelResult.items.length > 0
-    ? modelResult.items[0].model_id
-    : undefined;
+  const modelIds = "items" in modelResult ? modelResult.items.map((m) => m.model_id) : [];
+
+  const selectedModelId = filters.model_id && modelIds.includes(filters.model_id)
+    ? filters.model_id
+    : modelIds[0] ?? undefined;
 
   const [phase3Res, phase4Res, retentionRes, phase6Res, reproRes] = await Promise.all([
     getPhase3Analytics(defaultTenantId, selectedModelId, 6).catch(() => null),
@@ -163,6 +176,14 @@ export default async function AnalyticsPage() {
           </Link>
         </div>
       </div>
+
+      <AnalyticsBlueprintControls
+        tenantId={defaultTenantId}
+        modelOptions={modelIds}
+        selectedModelId={selectedModelId}
+        selectedRiskTier={filters.risk_tier}
+        selectedClinicalUnit={filters.clinical_unit}
+      />
 
       {!hasAnyData ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-700 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-200">
