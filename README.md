@@ -295,6 +295,18 @@ Repository examples use localhost (`127.0.0.1`) for sandbox simplicity. For any 
 - Restrict CORS/origins and validate tenant isolation on every request.
 - Protect audit export operations with stricter role checks and retention controls.
 
+### Automated Vulnerability Checks (GitHub)
+
+This repository now includes automated security workflows:
+
+- `.github/workflows/security-dependency-review.yml` — blocks PRs introducing high-severity vulnerable dependencies.
+- `.github/workflows/security-codeql.yml` — static analysis for Python and JavaScript/TypeScript code.
+- `.github/workflows/security-trivy.yml` — dependency and filesystem vulnerability scan with SARIF upload to the Security tab.
+- `.github/workflows/security-cargo-audit.yml` — Rust dependency audit against the RustSec advisory database.
+- `.github/dependabot.yml` — weekly dependency update PRs for Cargo, npm, and GitHub Actions.
+
+> Important: no scanner can guarantee a repository is permanently “virus free.” These controls significantly reduce risk and provide continuous visibility, but secure operation still requires code review, signed releases, and production hardening.
+
 For a deeper operational split between local and production controls, see [desktop/README.md](desktop/README.md).
 
 ---
