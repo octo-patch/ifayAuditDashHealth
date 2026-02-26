@@ -17,6 +17,14 @@ On the release page:
 2. Download the Windows installer (`Htas Platform Setup 1.0.0.exe`).
 3. Run the installer, launch the app, then use API calls to populate desktop records.
 
+## OS Support
+
+| OS | Support | Distribution |
+|----|---------|--------------|
+| **Windows** | Supported | Prebuilt installer available in release assets (`.exe`) |
+| **macOS** | Supported (build from source) | `npm run dist:mac` (`.dmg`) |
+| **Linux** | Supported (build from source) | `npm run dist:linux` (`.AppImage`) |
+
 ## Architecture
 
 ```
@@ -77,6 +85,36 @@ writes records to storage. Those records then appear in the desktop UI immediate
 | **Replay** | Deterministic replay details for a selected decision |
 | **Audit Export / Chain** | Integrity status and hash-linked audit lineage |
 | **Analytics** | Aggregate platform behavior, drift, and stress indicators |
+
+## UI Screenshots
+
+### Dashboard
+
+![Dashboard](../ifay_platform/Dashboard.png)
+
+### Models
+
+![Models](../ifay_platform/models.png)
+
+### Decisions
+
+![Decisions](../ifay_platform/Decision.png)
+
+### Decision Details
+
+![Decision Details](../ifay_platform/decision-details.png)
+
+### Replay
+
+![Replay](../ifay_platform/replay.png)
+
+### Audit Export
+
+![Audit Export](../ifay_platform/aduit%20export.png)
+
+### Hidden Panel
+
+![Hidden Panel](../ifay_platform/hidden-panel.png)
 
 ## First 5 Minutes Verification
 

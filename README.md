@@ -4,6 +4,13 @@
   <strong>A deterministic kernel runtime grounded in the algebraic structure of Ifá divination, applied to auditable AI governance for clinical decision systems.</strong>
 </p>
 
+<p align="center">
+    <img alt="Build" src="https://img.shields.io/badge/build-not%20configured-lightgrey" />
+    <img alt="Coverage" src="https://img.shields.io/badge/coverage-not%20reported-lightgrey" />
+    <img alt="Code Quality" src="https://img.shields.io/badge/code%20quality-manual%20review-blue" />
+    <img alt="License" src="https://img.shields.io/github/license/fikayoAy/ifayAuditDashHealth" />
+</p>
+
 ---
 
 ## Documentation Index
@@ -13,6 +20,7 @@
 - [api_endpoints/README.md](api_endpoints/README.md) — Full endpoint summary tables by domain
 - [api_quickstart/README.md](api_quickstart/README.md) — Step-by-step curl flow for register, score, and audit verification
 - [integration_pattern/README.md](integration_pattern/README.md) — End-to-end Python integration example (register, score, audit, replay)
+- [desktop/README.md](desktop/README.md) — Desktop usage, OS support, screenshots, and build/distribution guide
 - [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) — Complete desktop/backend API reference
 
 ---
@@ -89,11 +97,21 @@ flowchart TB
     PLATFORM --> RUNTIMES
 ```
 
+### How the Pieces Fit Together
+
+```mermaid
+flowchart LR
+    EXT["External Model Runtime"] --> SCORE["POST /score"]
+    SCORE --> STORE["Audit Store"]
+    STORE --> REPLAY["Replay / verify"]
+    REPLAY --> UI["Desktop UI"]
+```
+
 ---
 
 ## Kernel Operations
 
-You can read more about The Kernel operations in this documentatio README:
+You can read more about kernel operations in this documentation README:
 
 > **See:** [kernel_operations/README.md](kernel_operations/README.md)
 
@@ -131,52 +149,109 @@ To learn how to operate the installed desktop (not just build it), see [desktop/
 
 ---
 
-## Quick Start (Choose a Path)
+## Quick Start (Practical First)
 
-Use the path that matches your goal. Most users should start with the sandbox demo.
+Start here if you want to run IFAY and see audit outputs quickly, without building the desktop app.
 
-### Quick Start (Sandbox Demo — Recommended)
-
-This mode runs IFAY in a local sandbox using synthetic inputs. No external runtime service is required.
+### 1) Quick Interactive Demo (5 minutes, no desktop build)
 
 #### Requirements
 - Rust (stable)
-- Node.js ≥ 18
 
 #### Run
 ```bash
+# 1) Clone
 git clone https://github.com/fikayoAy/ifayAuditDashHealth
 cd ifayAuditDashHealth
 
+# 2) Launch platform
 cd kernel_rust
 cargo run --release --bin ifay_platform
+
+# 3) Ping health
+curl http://127.0.0.1:8090/health
 ```
 
-Then open `http://127.0.0.1:8090`.
+Expected: a healthy response (`status: ok`) from the platform.
 
-### Standard Build (Platform + Dashboard)
+### 2) API Walkthrough (Register, Score, Audit, Replay, Analytics)
 
-Build the audit backend and the dashboard assets.
+Use this sequence to validate end-to-end audit behavior directly via API.
 
-#### Requirements
-- Rust (stable)
-- Node.js ≥ 18
-
-#### Build
 ```bash
-# 1. Build platform
+# Register model runtime (requires external runtime endpoint to be reachable)
+curl -X POST http://127.0.0.1:8090/models/register \
+    -H "Content-Type: application/json" \
+    -d '{
+        "tenant_id": "clinic_ai",
+        "model_name": "TorchXrayVision Real Runtime",
+        "execution_mode": "external",
+        "runtime_target": "fastapi_transformers",
+        "external_endpoint": "http://127.0.0.1:9001/infer",
+        "connector_template_id": "generic_fastapi_http",
+        "connector_config": {"timeout_ms": 30000},
+        "replay_policy": "replayable",
+        "rollout_stage": "full_cutover"
+    }'
+
+# Score request (replace <model_id>)
+curl -X POST http://127.0.0.1:8090/score \
+    -H "Content-Type: application/json" \
+    -d '{
+        "tenant_id": "clinic_ai",
+        "model_id": "<model_id>",
+        "inputs": {"image_path": "C:/path/to/chest_xray.png"}
+    }'
+
+# Audit lookup (replace <decision_id>)
+curl "http://127.0.0.1:8090/audit/<decision_id>?tenant_id=clinic_ai"
+
+# Replay lookup
+curl "http://127.0.0.1:8090/replay/<decision_id>?tenant_id=clinic_ai"
+
+# Analytics summary
+curl "http://127.0.0.1:8090/analytics/summary?tenant_id=clinic_ai"
+```
+
+What to expect:
+- `GET /audit/{decision_id}` returns integrity fields such as `snapshot_ok`.
+- `GET /replay/{decision_id}` returns deterministic replay details.
+- `GET /analytics/summary` returns aggregate metrics for the tenant.
+
+If you want the complete curl sequence with verification steps, see [api_quickstart/README.md](api_quickstart/README.md).
+
+### 3) Standard Backend + API
+
+For API-only environments, build the backend binary without desktop packaging.
+
+```bash
+cd kernel_rust
+cargo build --release --bin ifay_platform
+```
+
+### 4) Full Desktop Client Build
+
+Build backend + dashboard + desktop installer.
+
+```bash
 cd kernel_rust
 cargo build --release --bin ifay_platform
 
-# 2. Build dashboard
 cd src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
 npm install
 npx next build
+
+cd ../../../../../../desktop
+npm install
+node scripts/stage.js
+npm run dist:win
 ```
 
-### Full Source Build (Advanced / Contributors)
+For desktop usage guidance after install, see [desktop/README.md](desktop/README.md).
 
-This builds all components, including native C++ kernel integration and desktop packaging.
+### 5) Developer Source Build (Advanced)
+
+This tier includes native C++ kernel integration.
 
 #### Prerequisites
 - **Rust** toolchain (stable)
@@ -206,14 +281,7 @@ node scripts/stage.js
 npm run dist:win
 ```
 
-> ⚠️ **Note:** The C++ kernel and LibTorch components are not required to evaluate the audit, replay, and governance flows. They are primarily for advanced deterministic execution and research workflows.
-
-### What to Try First
-
-- `POST /score` → submit a decision through IFAY orchestration
-- `GET /audit/<decision_id>?tenant_id=...` → inspect audit record integrity
-- `GET /replay/<decision_id>?tenant_id=...` → verify deterministic replay
-- `GET /analytics/summary?tenant_id=...` → inspect aggregate platform metrics
+> ⚠️ **Note:** The C++ kernel and LibTorch components are not required to evaluate audit, replay, and governance flows. They are primarily for advanced deterministic execution and research workflows.
 
 ### Related Documentation
 
@@ -221,7 +289,20 @@ npm run dist:win
 - [api_endpoints/README.md](api_endpoints/README.md) — endpoint summary tables
 - [scripts/README.md](scripts/README.md) — runtime service contract (`/health`, `/infer`)
 - [integration_pattern/README.md](integration_pattern/README.md) — end-to-end Python integration example
-- [desktop/README.md](desktop/README.md) — desktop build and packaging notes
+- [desktop/README.md](desktop/README.md) — desktop usage and build notes
+
+## Security & Credentials (Sandbox vs Production)
+
+Repository examples use localhost (`127.0.0.1`) for sandbox simplicity. For any public or multi-tenant deployment:
+
+- Enforce authentication and authorization for sensitive endpoints.
+- Require token-based access (for example JWT/OAuth2) with tenant-scoped claims.
+- Enable per-tenant and per-IP rate limiting.
+- Use HTTPS/TLS for all non-local traffic.
+- Restrict CORS/origins and validate tenant isolation on every request.
+- Protect audit export operations with stricter role checks and retention controls.
+
+For a deeper operational split between local and production controls, see [desktop/README.md](desktop/README.md).
 
 ---
 
@@ -244,71 +325,15 @@ The desktop does not expose a separate `/predict` endpoint. Use one of these API
      - Your own service performs prediction.
      - You push `outputs` and `score` to IFAY for audit indexing.
 
-Minimal `POST /score` example:
+For runnable curl examples (register, score, audit, replay, analytics), see [api_quickstart/README.md](api_quickstart/README.md).
 
-```bash
-curl -X POST http://127.0.0.1:8090/score \
-    -H "Content-Type: application/json" \
-    -d '{
-        "tenant_id": "clinic_ai",
-        "model_id": "<model_id>",
-        "inputs": {
-            "image_path": "C:/path/to/image.png"
-        }
-    }'
-```
+For a Python integration flow, see [integration_pattern/README.md](integration_pattern/README.md).
 
-Typical response fields:
-
-```json
-{
-    "tenant_id": "clinic_ai",
-    "decision_id": "<generated_id>",
-    "model_id": "<model_id>",
-    "score": 0.91,
-    "output_fingerprint": "<sha256>",
-    "runtime_evidence": {
-        "execution_mode": "external",
-        "runtime_target": "fastapi_transformers",
-        "status": "external_primary"
-    },
-    "integrity": {
-        "snapshot_ok": true
-    }
-}
-```
+For complete request/response schemas, see [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md).
 
 ### API Quick Start
 
 > **See:** [api_quickstart/README.md](api_quickstart/README.md)
-
-### Alternative: Ingest pre-computed decisions from arbitrary model stacks
-
-If your service performs inference outside IFAY, push outputs + score directly for audit indexing:
-
-```bash
-curl -X POST http://127.0.0.1:8090/decisions/ingest \
-    -H "Content-Type: application/json" \
-    -d '{
-        "tenant_id": "clinic_ai",
-        "model_id": "<registered_model_id>",
-        "inputs": {
-            "image_path": "C:/path/to/chest_xray.png"
-        },
-        "outputs": {
-            "top_label": "COVID-19",
-            "predictions": {
-                "COVID-19": 0.91,
-                "Normal": 0.05,
-                "Lung Opacity": 0.03,
-                "Viral Pneumonia": 0.01
-            }
-        },
-        "score": 0.91,
-        "source_system": "external_runtime_service",
-        "request_id": "req-12345"
-    }'
-```
 
 ### Endpoint Summary
 
