@@ -4,13 +4,6 @@
   <strong>A deterministic kernel runtime grounded in the algebraic structure of Ifá divination, applied to auditable AI governance for clinical decision systems.</strong>
 </p>
 
-<p align="center">
-    <img alt="Build" src="https://img.shields.io/badge/build-not%20configured-lightgrey" />
-    <img alt="Coverage" src="https://img.shields.io/badge/coverage-not%20reported-lightgrey" />
-    <img alt="Code Quality" src="https://img.shields.io/badge/code%20quality-manual%20review-blue" />
-    <img alt="License" src="https://img.shields.io/github/license/fikayoAy/ifayAuditDashHealth" />
-</p>
-
 ---
 
 ## Documentation Index
