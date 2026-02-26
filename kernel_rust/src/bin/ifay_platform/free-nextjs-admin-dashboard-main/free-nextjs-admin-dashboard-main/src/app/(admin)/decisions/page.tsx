@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { defaultTenantId, formatDateTime, getDecisions } from "@/lib/ifayApi";
+import { defaultTenantId, formatDateTime, getDecisions, getHiddenPanels } from "@/lib/ifayApi";
 
 export const metadata: Metadata = {
   title: "Decisions | IFAY Platform",
@@ -47,6 +47,9 @@ export default async function DecisionsPage({ searchParams }: PageProps) {
   }
 
   const items = data?.items ?? [];
+  const hiddenPanels = await getHiddenPanels(defaultTenantId).catch(() => null);
+  const hiddenModelIds = new Set((hiddenPanels?.items ?? []).flatMap((panel) => panel.model_ids));
+  const visibleItems = items.filter((item) => !hiddenModelIds.has(item.model_id));
 
   return (
     <div className="space-y-6">
@@ -114,7 +117,7 @@ export default async function DecisionsPage({ searchParams }: PageProps) {
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
+              {visibleItems.map((item) => (
                 <tr key={item.decision_id} className="border-t border-gray-200 dark:border-gray-800">
                   <td className="px-4 py-3">
                     <Link
@@ -177,7 +180,7 @@ export default async function DecisionsPage({ searchParams }: PageProps) {
                   <td className="px-4 py-3">{item.precision_level}</td>
                 </tr>
               ))}
-              {items.length === 0 && (
+              {visibleItems.length === 0 && (
                 <tr>
                   <td colSpan={13} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                     No decisions recorded yet.

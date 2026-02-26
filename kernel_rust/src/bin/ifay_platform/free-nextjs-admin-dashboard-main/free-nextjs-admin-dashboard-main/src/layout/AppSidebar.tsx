@@ -57,6 +57,11 @@ const navItems: NavItem[] = [
     name: "Integrations",
     path: "/integrations",
   },
+  {
+    icon: <TableIcon />,
+    name: "Hidden Panels",
+    path: "/hidden-panels",
+  },
 ];
 
 const AppSidebar = () => {

@@ -34,35 +34,48 @@ The core insight: if every operation is algebraically well-defined (closure, ass
 
 ### Architecture
 
-```
-                          ┌─────────────────────────────────────┐
-                          │          IFAY Kernel Core           │
-                          │                                     │
-  Odù Algebraic Group     │   Compiler → Plans → ABI → States  │
-  (F₂⁸, ⊕, Sₖ)     ───► │   Temporal Memory → Views → Audit   │
-  Self-inversed, Abelian   │   Control Plane → Replay Window    │
-                          │                                     │
-                          └──────────────┬──────────────────────┘
-                                         │
-                          ┌──────────────▼──────────────────────┐
-                          │     IFAY Developer Platform          │
-                          │     (Rust/Axum — port 8090)          │
-                          │                                     │
-                          │  POST /score ──► DecisionRecord     │
-                          │  GET  /replay ──► Deterministic     │
-                          │  GET  /audit  ──► Hash-Chained      │
-                          │  POST /models/register ──► Registry │
-                          │                                     │
-                          └──────────────┬──────────────────────┘
-                                         │
-              ┌──────────────────────────┼──────────────────────────┐
-              │                          │                          │
-    ┌─────────▼──────────┐   ┌───────────▼──────────┐   ┌──────────▼─────────┐
-    │   HTAS Desktop     │   │  External Systems    │   │  Model Runtimes    │
-    │   (Electron)       │   │  (EHR, PACS, CI/CD)  │   │  (Your Servers)    │
-    │   Audit Dashboard  │   │  REST API Clients    │   │  FastAPI, ONNX,    │
-    │   Read-Only Views  │   │  POST /score         │   │  TorchServe, etc.  │
-    └────────────────────┘   └──────────────────────┘   └────────────────────┘
+```mermaid
+flowchart TB
+    subgraph ALG["Odù Algebraic Group"]
+        direction LR
+        A1["F₂⁸, ⊕, Sₖ"]
+        A2["Self-inversed\nAbelian"]
+    end
+
+    subgraph KERNEL["IFAY Kernel Core"]
+        K1["Compiler → Plans → ABI → States"]
+        K2["Temporal Memory → Views → Audit"]
+        K3["Control Plane → Replay Window"]
+    end
+
+    subgraph PLATFORM["IFAY Developer Platform — Rust/Axum :8090"]
+        P1["POST /score → DecisionRecord"]
+        P2["GET /replay → Deterministic"]
+        P3["GET /audit → Hash-Chained"]
+        P4["POST /models/register → Registry"]
+    end
+
+    subgraph CONSUMERS[" "]
+        direction LR
+        subgraph DESKTOP["HTAS Desktop — Electron"]
+            D1["Audit Dashboard"]
+            D2["Read-Only Views"]
+        end
+        subgraph EXTERNAL["External Systems"]
+            E1["EHR · PACS · CI/CD"]
+            E2["REST API Clients"]
+        end
+        subgraph RUNTIMES["Model Runtimes — Your Servers"]
+            R1["FastAPI · ONNX"]
+            R2["TorchServe · vLLM"]
+        end
+    end
+
+    ALG -->|"algebraic guarantees"| KERNEL
+    KERNEL -->|"deterministic execution"| PLATFORM
+    PLATFORM --> DESKTOP
+    PLATFORM --> EXTERNAL
+    PLATFORM --> RUNTIMES
 ```
 
 ---
@@ -102,18 +115,19 @@ Global operations modulate how all local transitions behave across the entire ti
 
 Every scored decision produces:
 
-```
-Score Request
-  │
-  ├── Global Op resolved + ABI contract check
-  ├── Local Ops compiled → per-container plans
-  │     ├── ABI contract check per operation
-  │     ├── Container timestep execution → new states
-  │     └── TemporalEvent recorded in temporal memory
-  │
-  ├── DecisionRecord persisted (local + global metadata)
-  └── Hash-chained audit event: SHA-256(seq + prev_hash + payload_hash)
-        └── GENESIS → hash₁ → hash₂ → hash₃ → ...
+```mermaid
+flowchart TD
+    REQ["Score Request"] --> GOV["Global Op resolved\n+ ABI contract check"]
+    REQ --> COMPILE["Local Ops compiled\n→ per-container plans"]
+    COMPILE --> ABI["ABI contract check\nper operation"]
+    ABI --> EXEC["Container timestep\nexecution → new states"]
+    EXEC --> TEMPORAL["TemporalEvent recorded\nin temporal memory"]
+    REQ --> DECISION["DecisionRecord persisted\n(local + global metadata)"]
+    REQ --> HASH["Hash-chained audit event\nSHA-256(seq + prev_hash + payload_hash)"]
+    HASH --> CHAIN["GENESIS → hash₁ → hash₂ → hash₃ → …"]
+
+    style REQ fill:#4f46e5,color:#fff
+    style CHAIN fill:#059669,color:#fff
 ```
 
 The control plane's `replay_window(from_ts, to_ts)` replays the exact container transitions, enabling **deterministic verification** of any past decision.
@@ -148,40 +162,125 @@ The Rust backend exposes a full REST API on **`http://127.0.0.1:8090`**. Externa
 
 > Complete reference: [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md)
 
+### Call Predict (How inference is triggered)
+
+The desktop does not expose a separate `/predict` endpoint. Use one of these API patterns:
+
+1. **IFAY-orchestrated inference (recommended):** call `POST /score`.
+     - IFAY reads your registered model's `external_endpoint`.
+     - IFAY calls that runtime endpoint (for example, `http://127.0.0.1:9001/infer`).
+     - IFAY stores decision, audit, and replay records that appear in desktop pages.
+
+2. **Externally computed inference:** call `POST /decisions/ingest`.
+     - Your own service performs prediction.
+     - You push `outputs` and `score` to IFAY for audit indexing.
+
+Minimal `POST /score` example:
+
+```bash
+curl -X POST http://127.0.0.1:8090/score \
+    -H "Content-Type: application/json" \
+    -d '{
+        "tenant_id": "clinic_ai",
+        "model_id": "<model_id>",
+        "inputs": {
+            "image_path": "C:/path/to/image.png"
+        }
+    }'
+```
+
+Typical response fields:
+
+```json
+{
+    "tenant_id": "clinic_ai",
+    "decision_id": "<generated_id>",
+    "model_id": "<model_id>",
+    "score": 0.91,
+    "output_fingerprint": "<sha256>",
+    "runtime_evidence": {
+        "execution_mode": "external",
+        "runtime_target": "fastapi_transformers",
+        "status": "external_primary"
+    },
+    "integrity": {
+        "snapshot_ok": true
+    }
+}
+```
+
 ### Quick Start
 
 ```bash
 # 1. Health check
 curl http://127.0.0.1:8090/health
 
-# 2. Register your model runtime
+# 2. Discover connector templates (external runtimes)
+curl "http://127.0.0.1:8090/connectors/templates"
+
+# 3. Register your model runtime
 curl -X POST http://127.0.0.1:8090/models/register \
   -H "Content-Type: application/json" \
   -d '{
-    "tenant": "clinic_ai",
-    "name": "chest_xray_classifier",
-    "version": "v1",
-    "model_type": "image_classifier",
-    "runtime_endpoint": "http://localhost:9001/infer",
-    "description": "TorchXrayVision chest X-ray model"
+        "tenant_id": "clinic_ai",
+        "model_name": "TorchXrayVision Real Runtime",
+        "execution_mode": "external",
+        "runtime_target": "fastapi_transformers",
+        "external_endpoint": "http://127.0.0.1:9001/infer",
+        "connector_template_id": "generic_fastapi_http",
+        "connector_config": {
+            "timeout_ms": 30000
+        },
+        "replay_policy": "replayable",
+        "rollout_stage": "full_cutover",
+        "canary_percentage": 0,
+        "rollback_enabled": true
   }'
 
-# 3. Score an inference request
+# 4. Score an inference request
 curl -X POST http://127.0.0.1:8090/score \
   -H "Content-Type: application/json" \
   -d '{
-    "tenant": "clinic_ai",
-    "model_name": "chest_xray_classifier",
-    "model_version": "v1",
-    "input_type": "image",
-    "input_payload": "<base64-encoded-image>"
+        "tenant_id": "clinic_ai",
+        "model_id": "<model_id returned by /models/register>",
+        "inputs": {
+            "image_path": "C:/path/to/chest_xray.png"
+        }
   }'
 
-# 4. Verify the audit trail
-curl http://127.0.0.1:8090/audit/chain?tenant=clinic_ai
+# 5. Verify audit records (desktop reads from the same store)
+curl "http://127.0.0.1:8090/decisions?tenant_id=clinic_ai"
+curl "http://127.0.0.1:8090/audit/chain?tenant_id=clinic_ai"
+curl "http://127.0.0.1:8090/audit/<decision_id>?tenant_id=clinic_ai"
+curl "http://127.0.0.1:8090/replay/<decision_id>?tenant_id=clinic_ai"
+```
 
-# 5. Replay a decision for drift detection
-curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
+### Alternative: Ingest pre-computed decisions from arbitrary model stacks
+
+If your service performs inference outside IFAY, push outputs + score directly for audit indexing:
+
+```bash
+curl -X POST http://127.0.0.1:8090/decisions/ingest \
+    -H "Content-Type: application/json" \
+    -d '{
+        "tenant_id": "clinic_ai",
+        "model_id": "<registered_model_id>",
+        "inputs": {
+            "image_path": "C:/path/to/chest_xray.png"
+        },
+        "outputs": {
+            "top_label": "COVID-19",
+            "predictions": {
+                "COVID-19": 0.91,
+                "Normal": 0.05,
+                "Lung Opacity": 0.03,
+                "Viral Pneumonia": 0.01
+            }
+        },
+        "score": 0.91,
+        "source_system": "external_runtime_service",
+        "request_id": "req-12345"
+    }'
 ```
 
 ### Endpoint Summary
@@ -192,18 +291,18 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 |--------|------|-------------|
 | GET | `/health` | Service health and current view mode |
 | POST | `/score` | Submit input for model inference |
-| GET | `/decisions?tenant=ID` | List scored decisions |
-| GET | `/replay/{id}?tenant=ID` | Replay a decision deterministically |
-| GET | `/audit/{id}?tenant=ID` | Verify a single decision's integrity |
-| GET | `/audit/chain?tenant=ID` | Full hash-chained audit log |
+| GET | `/decisions?tenant_id=ID` | List scored decisions |
+| GET | `/replay/{id}?tenant_id=ID` | Replay a decision deterministically |
+| GET | `/audit/{id}?tenant_id=ID` | Verify a single decision's integrity |
+| GET | `/audit/chain?tenant_id=ID` | Full hash-chained audit log |
 
 #### Model Management
 
 | Method | Path | Description |
 |--------|------|-------------|
 | POST | `/models/register` | Register a model + runtime endpoint |
-| GET | `/models?tenant=ID` | List registered models |
-| GET | `/models/{id}/versions` | Model version history |
+| GET | `/models?tenant_id=ID` | List registered models |
+| GET | `/models/{id}/versions?tenant_id=ID` | Model version history |
 | PATCH | `/models/{id}/rollout` | Update rollout stage (shadow → canary → full) |
 
 #### Connectors
@@ -213,7 +312,7 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 | GET | `/connectors/templates` | Available connector templates |
 | POST | `/connectors/validate` | Validate connector configuration |
 | POST | `/connectors/test` | Live health + inference test |
-| GET | `/connectors/profiles?tenant=ID` | Registered connector profiles |
+| GET | `/connectors/profiles?tenant_id=ID` | Registered connector profiles |
 
 #### Clinical Outcomes & Governance
 
@@ -222,7 +321,7 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 | POST | `/outcomes/ingest` | Ingest clinical outcome for a decision |
 | POST | `/interventions/ingest` | Record clinician intervention |
 | POST | `/governance/access/evaluate` | Evaluate access policy |
-| GET | `/governance/reproducibility?tenant=ID` | Reproducibility manifest |
+| GET | `/governance/reproducibility?tenant_id=ID` | Reproducibility manifest |
 
 #### Analytics
 
@@ -232,7 +331,7 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 | POST | `/analytics/phase3/compute` | Compute performance and fairness trend snapshot |
 | POST | `/analytics/phase4/compute` | Compute operational impact and intervention snapshot |
 | POST | `/analytics/phase6/stress/compute` | Compute robustness and stress simulation snapshot |
-| GET | `/dashboard/summary?tenant=ID` | Dashboard summary statistics |
+| GET | `/dashboard/summary?tenant_id=ID` | Dashboard summary statistics |
 
 > Note: endpoint path names retain `phase3`, `phase4`, and `phase6/stress` for backward compatibility, but they map to analytics domains (trend, operational impact, and stress robustness). Their results are surfaced in the desktop **Analytics** page.
 
@@ -241,65 +340,105 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 ```python
 import requests
 
-# External EHR/PACS system scores a clinical image
-response = requests.post("http://127.0.0.1:8090/score", json={
-    "tenant": "clinic_ai",
-    "model_name": "chest_xray_classifier",
-    "model_version": "v1",
-    "input_type": "image",
-    "input_payload": "<base64-encoded-chest-xray>"
-})
+# 1) Register model once
+registration = requests.post("http://127.0.0.1:8090/models/register", json={
+    "tenant_id": "clinic_ai",
+    "model_name": "arbitrary_model_runtime",
+    "execution_mode": "external",
+    "runtime_target": "fastapi_transformers",
+    "external_endpoint": "http://127.0.0.1:9001/infer",
+    "connector_template_id": "generic_fastapi_http",
+    "connector_config": {"timeout_ms": 30000},
+    "replay_policy": "replayable",
+    "rollout_stage": "full_cutover",
+}).json()
 
-decision = response.json()
-print(f"Decision {decision['decision_id']}: score={decision['score']}")
+model_id = registration["model_id"]
 
-# The HTAS desktop audit dashboard now shows this decision
-# with full kernel operation metadata, replay capability,
-# and hash-chained audit trail verification.
+# 2) Score through IFAY
+decision = requests.post("http://127.0.0.1:8090/score", json={
+    "tenant_id": "clinic_ai",
+    "model_id": model_id,
+    "inputs": {
+        "image_path": "C:/path/to/chest_xray.png"
+    }
+}).json()
+
+decision_id = decision["decision_id"]
+
+# 3) Audit + replay lookups (desktop reads these same records)
+audit = requests.get(f"http://127.0.0.1:8090/audit/{decision_id}", params={"tenant_id": "clinic_ai"}).json()
+replay = requests.get(f"http://127.0.0.1:8090/replay/{decision_id}", params={"tenant_id": "clinic_ai"}).json()
+
+print(decision_id, audit["integrity"]["snapshot_ok"], replay["deterministic_match"])
 ```
+
+---
+
+## Writing a Runtime Service
+
+IFAY delegates inference to external HTTP services. The [`scripts/`](scripts/) directory contains two reference runtime implementations and full documentation on the request/response contract:
+
+> **Full guide:** [scripts/README.md](scripts/README.md) — request/response schema, required endpoints, Pydantic model, minimal skeleton, and how the bundled scripts handle inputs.
+
+| Script | Model domain | Default port |
+|--------|-------------|-------------|
+| [torchxrayvision_runtime_service.py](scripts/torchxrayvision_runtime_service.py) | Chest X-ray pathology (DenseNet121) | 9001 |
+| [clinicalbert_runtime_service.py](scripts/clinicalbert_runtime_service.py) | Clinical NLP / ICD-10 (DistilBERT) | 9002 |
 
 ---
 
 ## Project Structure
 
-```
-ifay/
-├── ifay.cpp                    # Core C++ kernel: state transitions, FFI bridge
-├── local_operations.hpp        # 160+ local operation type definitions
-├── local_operations.cpp        # Local operation implementations
-├── attention_algebra.py        # Algebraic attention mechanism (Odù group modulation)
-├── CMakeLists.txt              # C++ build configuration
-│
-├── kernel_rust/                # Rust kernel runtime
-│   └── src/
-│       └── kernel/
-│           ├── core.rs         # KernelCore: compiler, ABI, execution loop
-│           ├── abi.rs          # C ABI bridge to ifay_ffi native symbols
-│           ├── compiler.rs     # Program → CompiledTrace lowering
-│           ├── memory.rs       # Virtual memory model + temporal tiers
-│           ├── views.rs        # Temporal / causal / relational materialized views
-│           ├── numeric.rs      # Arbitrary-precision numeric engine
-│           ├── control_plane.rs# Status panels, replay window, checkpoints
-│           └── ...
-│
-├── kernel_rust/src/bin/ifay_platform/
-│   ├── main.rs                 # Axum HTTP server, all route definitions
-│   ├── platform_state.rs       # Scoring, audit chain, decision persistence
-│   └── free-nextjs-admin-dashboard-main/
-│       └── src/                # Next.js audit dashboard (read-only)
-│
-├── desktop/                    # Electron desktop application
-│   ├── main.js                 # Electron main process
-│   ├── preload.js              # Secure context bridge
-│   ├── scripts/stage.js        # Build staging + integrity manifest
-│   ├── API_REFERENCE.md        # Full REST API documentation
-│   └── README.md               # Desktop-specific documentation
-│
-├── scripts/                    # Model runtime services
-│   ├── torchxrayvision_runtime_service.py
-│   └── clinicalbert_runtime_service.py
-│
-└── tests/                      # Test suites
+```mermaid
+flowchart LR
+    subgraph ROOT["ifay/"]
+        direction TB
+
+        subgraph CPP["C++ Kernel"]
+            CPP1["ifay.cpp\nCore state transitions & FFI bridge"]
+            CPP2["local_operations.hpp / .cpp\n160+ operation types"]
+            CPP3["attention_algebra.py\nOdù group modulation"]
+            CPP4["CMakeLists.txt"]
+        end
+
+        subgraph RUST["kernel_rust/src/kernel/"]
+            RS1["core.rs — Compiler, ABI, execution loop"]
+            RS2["abi.rs — C ABI bridge to ifay_ffi"]
+            RS3["compiler.rs — Program → CompiledTrace"]
+            RS4["memory.rs — Virtual memory & temporal tiers"]
+            RS5["views.rs — Materialized views"]
+            RS6["numeric.rs — Arbitrary-precision engine"]
+            RS7["control_plane.rs — Replay window & checkpoints"]
+        end
+
+        subgraph PLAT["kernel_rust/src/bin/ifay_platform/"]
+            PL1["main.rs — Axum HTTP server & routes"]
+            PL2["platform_state.rs — Scoring & audit chain"]
+            subgraph DASH["Next.js Dashboard"]
+                DA1["src/ — Read-only audit UI"]
+            end
+        end
+
+        subgraph DESK["desktop/"]
+            DE1["main.js — Electron main process"]
+            DE2["preload.js — Secure context bridge"]
+            DE3["scripts/stage.js — Build staging & integrity"]
+            DE4["API_REFERENCE.md"]
+        end
+
+        subgraph SCRIPTS["scripts/"]
+            SC1["torchxrayvision_runtime_service.py"]
+            SC2["clinicalbert_runtime_service.py"]
+        end
+
+        TESTS["tests/"]
+    end
+
+    CPP -->|"FFI"| RUST
+    RUST -->|"runtime"| PLAT
+    PLAT -->|"staged into"| DESK
+    SCRIPTS -.->|"model runtimes"| PLAT
 ```
 
 ---

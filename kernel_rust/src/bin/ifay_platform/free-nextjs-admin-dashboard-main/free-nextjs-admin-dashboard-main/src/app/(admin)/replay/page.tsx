@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { defaultTenantId, formatDateTime, getDecisions } from "@/lib/ifayApi";
+import { defaultTenantId, formatDateTime, getDecisions, getHiddenPanels } from "@/lib/ifayApi";
 
 export const metadata: Metadata = {
   title: "Replay | IFAY Platform",
@@ -32,7 +32,13 @@ export default async function ReplayIndexPage({ searchParams }: PageProps) {
     );
   }
 
+  const hiddenPanels = await getHiddenPanels(defaultTenantId).catch(() => null);
+  const hiddenModelIds = new Set((hiddenPanels?.items ?? []).flatMap((panel) => panel.model_ids));
+
   const items = (data?.items ?? []).filter((item) => {
+    if (hiddenModelIds.has(item.model_id)) {
+      return false;
+    }
     if (!decisionFilter) {
       return true;
     }

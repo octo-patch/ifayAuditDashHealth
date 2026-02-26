@@ -949,6 +949,64 @@ pub struct ListModelsQuery {
     pub tenant_id: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HiddenPanelRecord {
+    pub panel_id: String,
+    pub tenant_id: String,
+    pub name: String,
+    pub reason: String,
+    pub model_ids: Vec<String>,
+    pub created_at_ms: u64,
+    pub updated_at_ms: u64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ListHiddenPanelsQuery {
+    pub tenant_id: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ListHiddenPanelsResponse {
+    pub tenant_id: String,
+    pub total: usize,
+    pub items: Vec<HiddenPanelRecord>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CreateHiddenPanelRequest {
+    pub tenant_id: String,
+    pub name: String,
+    pub reason: String,
+    #[serde(default)]
+    pub model_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CreateHiddenPanelResponse {
+    pub panel: HiddenPanelRecord,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct UpdateHiddenPanelRequest {
+    pub tenant_id: String,
+    pub name: String,
+    pub reason: String,
+    #[serde(default)]
+    pub model_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct UpdateHiddenPanelResponse {
+    pub panel: HiddenPanelRecord,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DeleteHiddenPanelResponse {
+    pub tenant_id: String,
+    pub panel_id: String,
+    pub deleted: bool,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct ModelListItem {
     pub model_id: String,

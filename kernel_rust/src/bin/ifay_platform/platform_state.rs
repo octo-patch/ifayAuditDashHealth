@@ -2,6 +2,7 @@ use crate::hashing::{canonical_json_string, hash_scoring_material, score_from_di
 use crate::models::{
     AccessPolicyEvaluateRequest, AccessPolicyEvaluateResponse,
     ArtifactReference, AuditChainEventView, AuditChainResponse, AuditResponse, ClinicalContext, ComplianceContext,
+    CreateHiddenPanelRequest, CreateHiddenPanelResponse, DeleteHiddenPanelResponse,
     ConnectorProfileRecord, ConnectorProfilesQuery, ConnectorProfilesResponse,
     ConnectorTemplate, ConnectorTemplatesQuery, ConnectorTemplatesResponse,
     ComputeGovernanceRetentionRequest, ComputeGovernanceRetentionResponse,
@@ -12,6 +13,7 @@ use crate::models::{
     IngestDecisionRequest, IngestDecisionResponse,
     InterventionIngestRequest,
     InterventionIngestResponse, InterventionRecord, ListDecisionsQuery, ListDecisionsResponse,
+    ListHiddenPanelsQuery, ListHiddenPanelsResponse, HiddenPanelRecord,
     ListModelsQuery, ListModelsResponse, MetricSnapshotRecord, MetricSnapshotsQuery,
     MappingProfile, MappingRule, MappingTransform,
     MetricSnapshotsResponse, ModalityEnvelope, ModalityKind, ModelListItem, ModelRecord,
@@ -32,6 +34,7 @@ use crate::models::{
     ScoreRequest, ScoreResponse, TechnicalMetadata, UpdateRolloutRequest,
     SubgroupFairnessPoint,
     TestConnectorResponse, ValidateConnectorRequest, ValidateConnectorResponse,
+    UpdateHiddenPanelRequest, UpdateHiddenPanelResponse,
     UpdateRolloutResponse, UpdateViewModeRequest, ViewMode, ViewModeChangeEvent,
     ViewModeConfigResponse, ViewModeEventsResponse,
 };
@@ -202,6 +205,122 @@ impl PlatformState {
             view_mode: self.current_view_mode(),
             total,
             items,
+        })
+    }
+
+    fn hidden_panels_file(&self, tenant_id: &str) -> Result<PathBuf, String> {
+        let tenant_paths = ensure_tenant_paths(&self.base_dir, tenant_id)?;
+        Ok(tenant_paths.kernel_storage_dir.join("hidden_panels.json"))
+    }
+
+    fn load_hidden_panels(&self, tenant_id: &str) -> Result<Vec<HiddenPanelRecord>, String> {
+        let file = self.hidden_panels_file(tenant_id)?;
+        if !file.exists() {
+            return Ok(Vec::new());
+        }
+
+        let raw = fs::read_to_string(&file)
+            .map_err(|error| format!("failed to read hidden panels file {}: {error}", file.display()))?;
+        if raw.trim().is_empty() {
+            return Ok(Vec::new());
+        }
+
+        serde_json::from_str::<Vec<HiddenPanelRecord>>(&raw)
+            .map_err(|error| format!("failed to parse hidden panels file {}: {error}", file.display()))
+    }
+
+    fn save_hidden_panels(&self, tenant_id: &str, panels: &[HiddenPanelRecord]) -> Result<(), String> {
+        let file = self.hidden_panels_file(tenant_id)?;
+        let data = serde_json::to_string_pretty(panels)
+            .map_err(|error| format!("failed to serialize hidden panels: {error}"))?;
+        fs::write(&file, data)
+            .map_err(|error| format!("failed to write hidden panels file {}: {error}", file.display()))
+    }
+
+    pub fn list_hidden_panels(&self, query: &ListHiddenPanelsQuery) -> Result<ListHiddenPanelsResponse, String> {
+        let mut items = self.load_hidden_panels(&query.tenant_id)?;
+        items.sort_by(|left, right| right.updated_at_ms.cmp(&left.updated_at_ms));
+        Ok(ListHiddenPanelsResponse {
+            tenant_id: query.tenant_id.clone(),
+            total: items.len(),
+            items,
+        })
+    }
+
+    pub fn create_hidden_panel(&self, request: CreateHiddenPanelRequest) -> Result<CreateHiddenPanelResponse, String> {
+        let name = request.name.trim();
+        let reason = request.reason.trim();
+        if name.is_empty() {
+            return Err("panel name is required".to_string());
+        }
+        if reason.is_empty() {
+            return Err("panel reason/comment is required".to_string());
+        }
+
+        let mut items = self.load_hidden_panels(&request.tenant_id)?;
+        let timestamp_ms = now_ms();
+        let panel = HiddenPanelRecord {
+            panel_id: Uuid::new_v4().to_string(),
+            tenant_id: request.tenant_id.clone(),
+            name: name.to_string(),
+            reason: reason.to_string(),
+            model_ids: normalize_model_ids(request.model_ids),
+            created_at_ms: timestamp_ms,
+            updated_at_ms: timestamp_ms,
+        };
+
+        items.push(panel.clone());
+        self.save_hidden_panels(&request.tenant_id, &items)?;
+
+        Ok(CreateHiddenPanelResponse { panel })
+    }
+
+    pub fn update_hidden_panel(
+        &self,
+        panel_id: &str,
+        request: UpdateHiddenPanelRequest,
+    ) -> Result<UpdateHiddenPanelResponse, String> {
+        let name = request.name.trim();
+        let reason = request.reason.trim();
+        if name.is_empty() {
+            return Err("panel name is required".to_string());
+        }
+        if reason.is_empty() {
+            return Err("panel reason/comment is required".to_string());
+        }
+
+        let mut items = self.load_hidden_panels(&request.tenant_id)?;
+        let panel = items
+            .iter_mut()
+            .find(|item| item.panel_id == panel_id)
+            .ok_or_else(|| format!("hidden panel not found: {panel_id}"))?;
+
+        panel.name = name.to_string();
+        panel.reason = reason.to_string();
+        panel.model_ids = normalize_model_ids(request.model_ids);
+        panel.updated_at_ms = now_ms();
+
+        let output = panel.clone();
+        self.save_hidden_panels(&request.tenant_id, &items)?;
+
+        Ok(UpdateHiddenPanelResponse { panel: output })
+    }
+
+    pub fn delete_hidden_panel(
+        &self,
+        tenant_id: &str,
+        panel_id: &str,
+    ) -> Result<DeleteHiddenPanelResponse, String> {
+        let mut items = self.load_hidden_panels(tenant_id)?;
+        let before = items.len();
+        items.retain(|item| item.panel_id != panel_id);
+        let deleted = items.len() != before;
+        self.save_hidden_panels(tenant_id, &items)?;
+
+        Ok(DeleteHiddenPanelResponse {
+            tenant_id: tenant_id.to_string(),
+            panel_id: panel_id.to_string(),
+            deleted,
         })
     }
 
@@ -3516,6 +3635,23 @@ fn now_ms() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+fn normalize_model_ids(values: Vec<String>) -> Vec<String> {
+    let mut seen: HashMap<String, ()> = HashMap::new();
+    let mut out = Vec::new();
+    for value in values {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if seen.contains_key(trimmed) {
+            continue;
+        }
+        seen.insert(trimmed.to_string(), ());
+        out.push(trimmed.to_string());
+    }
+    out
 }
 
 fn normalize_event_timezone(raw: Option<&str>) -> Result<(String, i16), String> {

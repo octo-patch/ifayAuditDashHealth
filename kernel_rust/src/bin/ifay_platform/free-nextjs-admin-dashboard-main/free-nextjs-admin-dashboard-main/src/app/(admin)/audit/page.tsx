@@ -7,6 +7,7 @@ import {
   getAudit,
   getDecisionArtifactUrl,
   getDecisions,
+  getHiddenPanels,
   type ModalityEnvelope,
 } from "@/lib/ifayApi";
 
@@ -55,7 +56,9 @@ export default async function AuditPage({ searchParams }: PageProps) {
     );
   }
 
-  const items = decisions?.items ?? [];
+  const hiddenPanels = await getHiddenPanels(defaultTenantId).catch(() => null);
+  const hiddenModelIds = new Set((hiddenPanels?.items ?? []).flatMap((panel) => panel.model_ids));
+  const items = (decisions?.items ?? []).filter((item) => !hiddenModelIds.has(item.model_id));
 
   return (
     <div className="space-y-6">

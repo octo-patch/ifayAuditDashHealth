@@ -4,6 +4,7 @@ import CopyTextButton from "@/components/platform/CopyTextButton";
 import {
   defaultTenantId,
   formatDateTime,
+  getHiddenPanels,
   getModels,
   shortHash,
 } from "@/lib/ifayApi";
@@ -33,6 +34,9 @@ export default async function ModelsPage() {
   }
 
   const items = data?.items ?? [];
+  const hiddenPanels = await getHiddenPanels(defaultTenantId).catch(() => null);
+  const hiddenModelIds = new Set((hiddenPanels?.items ?? []).flatMap((panel) => panel.model_ids));
+  const visibleItems = items.filter((item) => !hiddenModelIds.has(item.model_id));
 
   return (
     <div className="space-y-6">
@@ -71,7 +75,7 @@ export default async function ModelsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
+              {visibleItems.map((item) => (
                 <tr key={item.model_id} className="border-t border-gray-200 dark:border-gray-800">
                   <td className="px-4 py-3">
                     <Link
@@ -116,7 +120,7 @@ export default async function ModelsPage() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && (
+              {visibleItems.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                     No models found for this tenant.

@@ -189,6 +189,50 @@ export type ListModelsResponse = {
   items: ModelListItem[];
 };
 
+export type HiddenPanelRecord = {
+  panel_id: string;
+  tenant_id: string;
+  name: string;
+  reason: string;
+  model_ids: string[];
+  created_at_ms: number;
+  updated_at_ms: number;
+};
+
+export type ListHiddenPanelsResponse = {
+  tenant_id: string;
+  total: number;
+  items: HiddenPanelRecord[];
+};
+
+export type CreateHiddenPanelRequest = {
+  tenant_id: string;
+  name: string;
+  reason: string;
+  model_ids: string[];
+};
+
+export type CreateHiddenPanelResponse = {
+  panel: HiddenPanelRecord;
+};
+
+export type UpdateHiddenPanelRequest = {
+  tenant_id: string;
+  name: string;
+  reason: string;
+  model_ids: string[];
+};
+
+export type UpdateHiddenPanelResponse = {
+  panel: HiddenPanelRecord;
+};
+
+export type DeleteHiddenPanelResponse = {
+  tenant_id: string;
+  panel_id: string;
+  deleted: boolean;
+};
+
 export type ModelVersionItem = {
   model_id: string;
   model_hash: string;
@@ -722,6 +766,35 @@ export function updateModelRollout(
     {
       method: "PATCH",
       body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function getHiddenPanels(tenantId: string) {
+  return request<ListHiddenPanelsResponse>(
+    `/hidden-panels?tenant_id=${encodeURIComponent(tenantId)}`,
+  );
+}
+
+export function createHiddenPanel(payload: CreateHiddenPanelRequest) {
+  return request<CreateHiddenPanelResponse>("/hidden-panels", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateHiddenPanel(panelId: string, payload: UpdateHiddenPanelRequest) {
+  return request<UpdateHiddenPanelResponse>(`/hidden-panels/${encodeURIComponent(panelId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteHiddenPanel(panelId: string, tenantId: string) {
+  return request<DeleteHiddenPanelResponse>(
+    `/hidden-panels/${encodeURIComponent(panelId)}?tenant_id=${encodeURIComponent(tenantId)}`,
+    {
+      method: "DELETE",
     },
   );
 }

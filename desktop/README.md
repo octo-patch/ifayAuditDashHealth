@@ -98,10 +98,58 @@ The Rust backend exposes a full REST API on **port 8090** (configurable).
 Key endpoints:
 - `GET /health` — Health check
 - `POST /score` — Submit inference request
-- `GET /decisions?tenant=clinic_ai` — List decisions
-- `GET /replay/{id}?tenant=clinic_ai` — Replay a decision
-- `GET /audit/{id}?tenant=clinic_ai` — Audit verification
+- `GET /decisions?tenant_id=clinic_ai` — List decisions
+- `GET /replay/{id}?tenant_id=clinic_ai` — Replay a decision
+- `GET /audit/{id}?tenant_id=clinic_ai` — Audit verification
 - `POST /models/register` — Register a model runtime
+
+Example external runtime registration (arbitrary models):
+
+```bash
+curl -X POST http://127.0.0.1:8090/models/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "clinic_ai",
+    "model_name": "arbitrary_model_runtime",
+    "execution_mode": "external",
+    "runtime_target": "fastapi_transformers",
+    "external_endpoint": "http://127.0.0.1:9001/infer",
+    "connector_template_id": "generic_fastapi_http",
+    "connector_config": {"timeout_ms": 30000},
+    "replay_policy": "replayable",
+    "rollout_stage": "full_cutover"
+  }'
+```
+
+Example score request (desktop reads the resulting decision/audit/replay records):
+
+```bash
+curl -X POST http://127.0.0.1:8090/score \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "clinic_ai",
+    "model_id": "<model_id>",
+    "inputs": {
+      "image_path": "C:/path/to/image.png"
+    }
+  }'
+```
+
+Alternative for externally computed outputs:
+
+```bash
+curl -X POST http://127.0.0.1:8090/decisions/ingest \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "clinic_ai",
+    "model_id": "<model_id>",
+    "inputs": {"image_path": "C:/path/to/image.png"},
+    "outputs": {"top_label": "COVID-19", "predictions": {"COVID-19": 0.91}},
+    "score": 0.91,
+    "source_system": "external_runtime_service",
+    "request_id": "req-12345"
+  }'
+```
 
 See [API_REFERENCE.md](./API_REFERENCE.md) for the complete endpoint listing.
 

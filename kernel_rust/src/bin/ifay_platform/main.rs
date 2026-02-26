@@ -9,10 +9,13 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
+use tower_http::cors::{Any, CorsLayer};
 use ifay_kernel::kernel::core::RuntimeProfile;
 use models::{
     AccessPolicyEvaluateRequest, AccessPolicyEvaluateResponse,
     ArtifactQuery, AuditChainQuery, AuditChainResponse, AuditResponse, DashboardSummaryQuery, DashboardSummaryResponse,
+    CreateHiddenPanelRequest, CreateHiddenPanelResponse,
+    DeleteHiddenPanelResponse,
     ConnectorProfilesQuery, ConnectorProfilesResponse,
     ConnectorTemplatesQuery, ConnectorTemplatesResponse,
     ComputeGovernanceRetentionRequest, ComputeGovernanceRetentionResponse,
@@ -29,10 +32,12 @@ use models::{
     Phase3AnalyticsResponse,
     ComputePhase6StressRequest, ComputePhase6StressResponse,
     GovernanceRetentionQuery, GovernanceRetentionResponse,
+    ListHiddenPanelsQuery, ListHiddenPanelsResponse,
     Phase4OperationalQuery, Phase4OperationalResponse,
     Phase6StressQuery, Phase6StressResponse,
     ReproducibilityQuery, ReproducibilityResponse,
     ScoreRequest, ScoreResponse, TenantQuery, UpdateRolloutRequest, UpdateRolloutResponse,
+    UpdateHiddenPanelRequest, UpdateHiddenPanelResponse,
     UpdateViewModeRequest, ViewMode, ViewModeConfigResponse, ViewModeEventsQuery,
     ValidateConnectorRequest, ValidateConnectorResponse, TestConnectorResponse,
     ViewModeEventsResponse,
@@ -102,6 +107,8 @@ async fn main() {
         .route("/models", get(list_models))
         .route("/models/{model_id}/versions", get(model_versions))
         .route("/models/{model_id}/rollout", patch(update_model_rollout))
+        .route("/hidden-panels", get(list_hidden_panels).post(create_hidden_panel))
+        .route("/hidden-panels/{panel_id}", patch(update_hidden_panel).delete(delete_hidden_panel))
         .route("/score", post(score))
         .route("/decisions/ingest", post(ingest_decision))
         .route("/outcomes/ingest", post(ingest_outcome))
@@ -130,6 +137,12 @@ async fn main() {
         .route("/audit/{decision_id}", get(audit))
         .route("/audit/chain", get(audit_chain))
         .route("/files/serve", get(serve_local_file))
+        .layer(
+            CorsLayer::new()
+                .allow_origin(Any)
+                .allow_methods(Any)
+                .allow_headers(Any),
+        )
         .with_state(app_state);
 
     let addr: SocketAddr = format!("{host}:{port}")
@@ -272,6 +285,48 @@ async fn update_model_rollout(
 ) -> Response {
     match state.platform.update_model_rollout(&model_id, request) {
         Ok(response) => ok_json::<UpdateRolloutResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn list_hidden_panels(
+    State(state): State<AppState>,
+    Query(query): Query<ListHiddenPanelsQuery>,
+) -> Response {
+    match state.platform.list_hidden_panels(&query) {
+        Ok(response) => ok_json::<ListHiddenPanelsResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn create_hidden_panel(
+    State(state): State<AppState>,
+    Json(request): Json<CreateHiddenPanelRequest>,
+) -> Response {
+    match state.platform.create_hidden_panel(request) {
+        Ok(response) => ok_json::<CreateHiddenPanelResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn update_hidden_panel(
+    State(state): State<AppState>,
+    Path(panel_id): Path<String>,
+    Json(request): Json<UpdateHiddenPanelRequest>,
+) -> Response {
+    match state.platform.update_hidden_panel(&panel_id, request) {
+        Ok(response) => ok_json::<UpdateHiddenPanelResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn delete_hidden_panel(
+    State(state): State<AppState>,
+    Path(panel_id): Path<String>,
+    Query(query): Query<TenantQuery>,
+) -> Response {
+    match state.platform.delete_hidden_panel(&query.tenant_id, &panel_id) {
+        Ok(response) => ok_json::<DeleteHiddenPanelResponse>(response).into_response(),
         Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
     }
 }
