@@ -229,10 +229,12 @@ curl http://127.0.0.1:8090/replay/DECISION_ID?tenant=clinic_ai
 | Method | Path | Description |
 |--------|------|-------------|
 | POST | `/metrics/snapshots/compute` | Compute metric snapshot |
-| POST | `/analytics/phase3/compute` | Phase 3 analytics |
-| POST | `/analytics/phase4/compute` | Phase 4 operational analytics |
-| POST | `/analytics/phase6/stress/compute` | Phase 6 stress test |
+| POST | `/analytics/phase3/compute` | Compute performance and fairness trend snapshot |
+| POST | `/analytics/phase4/compute` | Compute operational impact and intervention snapshot |
+| POST | `/analytics/phase6/stress/compute` | Compute robustness and stress simulation snapshot |
 | GET | `/dashboard/summary?tenant=ID` | Dashboard summary statistics |
+
+> Note: endpoint path names retain `phase3`, `phase4`, and `phase6/stress` for backward compatibility, but they map to analytics domains (trend, operational impact, and stress robustness). Their results are surfaced in the desktop **Analytics** page.
 
 ### Integration Pattern
 
@@ -338,4 +340,4 @@ npm run dist:win
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
