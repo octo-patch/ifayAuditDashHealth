@@ -2,6 +2,21 @@
 
 Packaged desktop application for the Htas Clinical AI Governance & Replay Platform.
 
+This guide covers both:
+- how to operate the installed desktop app, and
+- how to build it from source.
+
+## Download (Prebuilt Installer)
+
+For most users, install the desktop from the official GitHub release:
+
+- [v1.0.0 Desktop Release](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0)
+
+On the release page:
+1. Open **Assets**.
+2. Download the Windows installer (`Htas Platform Setup 1.0.0.exe`).
+3. Run the installer, launch the app, then use API calls to populate desktop records.
+
 ## Architecture
 
 ```
@@ -28,13 +43,65 @@ Packaged desktop application for the Htas Clinical AI Governance & Replay Platfo
 
 **No model runtimes are bundled.** Developers register their own inference endpoints via the Model Registry API.
 
+## What the Desktop Is (and Is Not)
+
+The desktop is a **read-only audit and replay interface** over the IFAY backend datastore.
+
+- It **does show** models, decisions, replay traces, audit chain records, and analytics views.
+- It **does not submit inference directly** to model runtimes.
+- API traffic to the backend is what creates records the desktop displays.
+
+## How the Desktop Gets Triggered
+
+After install and launch, the backend starts with the app. Any valid request to backend endpoints such as:
+
+- `POST /models/register`
+- `POST /score`
+- `POST /decisions/ingest`
+
+writes records to storage. Those records then appear in the desktop UI immediately or after a quick refresh cycle.
+
+## Operator Flow (Step-by-Step)
+
+1. Launch the desktop app (backend starts with it).
+2. Start runtime service(s) if you are using external inference.
+3. Send API requests (`/models/register`, `/score`, or `/decisions/ingest`).
+4. Observe desktop pages update in sequence: **Models → Decisions → Replay → Audit**.
+
+## Page Guide
+
+| Page | What it means |
+|------|----------------|
+| **Models** | Runtime registration status and health metadata |
+| **Decisions** | New decision records produced by API requests |
+| **Replay** | Deterministic replay details for a selected decision |
+| **Audit Export / Chain** | Integrity status and hash-linked audit lineage |
+| **Analytics** | Aggregate platform behavior, drift, and stress indicators |
+
+## First 5 Minutes Verification
+
+Use this short validation loop after launching the desktop:
+
+1. Register one model with `POST /models/register`.
+2. Submit one request with `POST /score`.
+3. Open **Decisions** and confirm a new row appears.
+4. Open **Replay** for that `decision_id` and confirm deterministic replay data is present.
+5. Open **Audit Export / Chain** and confirm integrity/hash chain data is present.
+
+See:
+- [../api_quickstart/README.md](../api_quickstart/README.md)
+- [../integration_pattern/README.md](../integration_pattern/README.md)
+- [./API_REFERENCE.md](./API_REFERENCE.md)
+
 ## Prerequisites
 
 - **Node.js** ≥ 18
 - **Rust** toolchain (for building the backend)
 - **npm** or **yarn**
 
-## Quick Start (Development)
+## Build from Source (Development)
+
+Use this section if you are developing or rebuilding the desktop binaries. If you only need to operate the installed app, use the workflow above.
 
 ```bash
 cd desktop
@@ -68,6 +135,16 @@ npm run dist:linux    # Linux (.AppImage)
 ```
 
 Output goes to `desktop/release/`.
+
+## Troubleshooting (Desktop Not Updating)
+
+- **App open but no new records:** verify `tenant_id` in your API calls matches what you are viewing in list/query endpoints.
+- **Wrong endpoint target:** ensure calls are sent to `http://127.0.0.1:8090`.
+- **Runtime offline:** verify your external runtime is reachable and that `external_endpoint` points to `/infer`.
+- **Wrong `model_id`:** use the exact `model_id` returned by `/models/register`.
+- **Stale UI state:** force-refresh the desktop dashboard with `Ctrl + Shift + R`.
+
+Important: desktop updates are driven by backend API writes; no API traffic means no new rows to display.
 
 ## Project Structure
 
@@ -197,6 +274,31 @@ The desktop build now enforces concrete security controls:
 - Desktop is a trusted client shell, not the final trust boundary.
 - Governance/compliance enforcement remains server-side in the Rust platform.
 - Use signed installers for production rollout to avoid SmartScreen distrust and tamper risk.
+
+## Sandbox vs Production
+
+Current examples in this repository primarily target local sandbox usage (`127.0.0.1:8090`).
+For internet-facing or multi-tenant deployments, use the following production baseline.
+
+| Area | Sandbox / Local Dev | Production Expectation |
+|------|----------------------|------------------------|
+| **API access control** | Open/local calls for developer speed | Enforce authentication and authorization for every sensitive endpoint (`/score`, `/models/register`, `/decisions/ingest`, audit/replay exports) |
+| **Token enforcement** | Optional in local workflows | Require signed tokens (for example JWT/OAuth2) with tenant-scoped claims and expiry |
+| **Rate limiting** | Typically disabled | Enable per-tenant and per-IP rate limits, burst controls, and abuse throttling |
+| **Transport security** | `http://127.0.0.1` accepted locally | HTTPS-only at ingress, valid certificates, HSTS, and strict TLS policy |
+| **Runtime endpoint policy** | Local HTTP to `localhost`/`127.0.0.1` allowed | External runtime calls over HTTPS, allowlisted domains, timeout/retry/circuit-breaker policy |
+| **Audit durability** | File-backed local persistence | Durable, access-controlled storage with backup/retention policy and tamper-evident controls |
+| **Audit hardening** | Hash chain present by default | Add immutable/WORM retention strategy, signed export artifacts, and restricted audit export permissions |
+| **Observability** | Basic logs for debugging | Centralized structured logs, security monitoring, alerting, and incident response runbook |
+
+### Production Readiness Checklist
+
+- Put API behind an authenticated gateway or enforce auth in-platform.
+- Enable per-tenant rate limiting and request quotas.
+- Terminate TLS with trusted certificates and disable plaintext ingress.
+- Restrict CORS/origin policy to approved desktop/web origins.
+- Enforce strict tenant isolation in request validation and data queries.
+- Protect audit exports with role-based access and signed provenance metadata.
 
 ## How It Works
 

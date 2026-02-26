@@ -6,6 +6,17 @@
 
 ---
 
+## Documentation Index
+
+- [kernel_operations/README.md](kernel_operations/README.md) — Kernel operations model, local/global ops, and audit chain flow
+- [scripts/README.md](scripts/README.md) — Runtime service contract, required `/health` + `/infer` endpoints, and integration skeleton
+- [api_endpoints/README.md](api_endpoints/README.md) — Full endpoint summary tables by domain
+- [api_quickstart/README.md](api_quickstart/README.md) — Step-by-step curl flow for register, score, and audit verification
+- [integration_pattern/README.md](integration_pattern/README.md) — End-to-end Python integration example (register, score, audit, replay)
+- [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) — Complete desktop/backend API reference
+
+---
+
 ## Origins: The Ifá Divination System
 
 The Ifá divination system has been practised across West Africa for centuries and carried to the Americas and the Caribbean through the African diaspora, where it continues as a living tradition in cultures such as Lukumí (Cuba), Candomblé (Brazil), and Trinidad Orisha. At its core, Ifá encodes knowledge through a complex set of binary codes known as **Odù Ifá**.
@@ -82,55 +93,9 @@ flowchart TB
 
 ## Kernel Operations
 
-The kernel uses two layers of algebraically governed operations that together produce auditable, deterministically replayable decision records.
+You can read more about The Kernel operations in this documentatio README:
 
-### Local Operations (per-container)
-
-Local operations are fine-grained state transitions executed inside individual IFA containers. The native C++ layer implements **160+ operation types** organized into families:
-
-| Family | Op Codes | Examples |
-|--------|----------|---------|
-| Bitwise | 0–15 | XOR, rotate, Gray encode/decode, bit-reverse |
-| Arithmetic | 16–31 | Add, sub, mul, saturating arithmetic, LERP |
-| Trigonometric | 32–47 | Sin, cos, tanh, phase shift, angle wrap |
-| Exponential | 48–63 | Exp, log, sqrt, sigmoid, logistic growth |
-| Linear Algebra | 64–79 | Matrix proxy ops, dot product, SVD step |
-| Graph | 80–95 | Message passing, attention weight, Laplacian |
-| Statistical | 96+ | CDF, quantile, entropy, KL divergence |
-
-Every local operation passes an **ABI contract check** verifying closure, determinism, and bounded state before execution.
-
-### Global Operations (program-wide)
-
-Global operations modulate how all local transitions behave across the entire timestep:
-
-| Operator | Code | Purpose |
-|----------|------|---------|
-| Derivative | 0 | Change-tracking / differentiation mode |
-| Integration | 1 | Accumulation / aggregation mode |
-| **Persistence** | **2** | **Durable state writes (default)** |
-| RelationalMap | 3 | Cross-container relational view updates |
-
-### Audit Chain
-
-Every scored decision produces:
-
-```mermaid
-flowchart TD
-    REQ["Score Request"] --> GOV["Global Op resolved\n+ ABI contract check"]
-    REQ --> COMPILE["Local Ops compiled\n→ per-container plans"]
-    COMPILE --> ABI["ABI contract check\nper operation"]
-    ABI --> EXEC["Container timestep\nexecution → new states"]
-    EXEC --> TEMPORAL["TemporalEvent recorded\nin temporal memory"]
-    REQ --> DECISION["DecisionRecord persisted\n(local + global metadata)"]
-    REQ --> HASH["Hash-chained audit event\nSHA-256(seq + prev_hash + payload_hash)"]
-    HASH --> CHAIN["GENESIS → hash₁ → hash₂ → hash₃ → …"]
-
-    style REQ fill:#4f46e5,color:#fff
-    style CHAIN fill:#059669,color:#fff
-```
-
-The control plane's `replay_window(from_ts, to_ts)` replays the exact container transitions, enabling **deterministic verification** of any past decision.
+> **See:** [kernel_operations/README.md](kernel_operations/README.md)
 
 ---
 
@@ -150,9 +115,113 @@ The **HTAS Platform** is the user-facing audit and governance layer built on top
 
 ### Download
 
-> **Windows Installer:** [`desktop/release/`](desktop/release/) — `Htas Platform Setup 1.0.0.exe`
+> **Recommended (prebuilt):** [GitHub Release v1.0.0](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0)
+>
+> **From local source builds:** [`desktop/release/`](desktop/release/) — `Htas Platform Setup 1.0.0.exe`
 
-To build from source, see [Desktop README](desktop/README.md).
+### After install, do this first
+
+1. Launch the desktop app.
+2. Send one API request (for example `POST /models/register`, then `POST /score`).
+3. Open **Models** and **Decisions** pages to confirm records appear.
+4. If the UI looks stale, force-refresh with `Ctrl + Shift + R`.
+5. Continue with replay/audit verification using [api_quickstart/README.md](api_quickstart/README.md).
+
+To learn how to operate the installed desktop (not just build it), see [desktop/README.md](desktop/README.md).
+
+---
+
+## Quick Start (Choose a Path)
+
+Use the path that matches your goal. Most users should start with the sandbox demo.
+
+### Quick Start (Sandbox Demo — Recommended)
+
+This mode runs IFAY in a local sandbox using synthetic inputs. No external runtime service is required.
+
+#### Requirements
+- Rust (stable)
+- Node.js ≥ 18
+
+#### Run
+```bash
+git clone https://github.com/fikayoAy/ifayAuditDashHealth
+cd ifayAuditDashHealth
+
+cd kernel_rust
+cargo run --release --bin ifay_platform
+```
+
+Then open `http://127.0.0.1:8090`.
+
+### Standard Build (Platform + Dashboard)
+
+Build the audit backend and the dashboard assets.
+
+#### Requirements
+- Rust (stable)
+- Node.js ≥ 18
+
+#### Build
+```bash
+# 1. Build platform
+cd kernel_rust
+cargo build --release --bin ifay_platform
+
+# 2. Build dashboard
+cd src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
+npm install
+npx next build
+```
+
+### Full Source Build (Advanced / Contributors)
+
+This builds all components, including native C++ kernel integration and desktop packaging.
+
+#### Prerequisites
+- **Rust** toolchain (stable)
+- **Node.js** ≥ 18
+- **CMake** ≥ 3.16
+- **Python** ≥ 3.10 (for model runtime services)
+- **LibTorch** (C++ PyTorch distribution)
+
+#### Build
+```bash
+# 1. Build the C++ kernel FFI library
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+
+# 2. Build the Rust platform binary
+cd kernel_rust
+cargo build --release --bin ifay_platform
+
+# 3. Build the Next.js dashboard
+cd kernel_rust/src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
+npm install && npx next build
+
+# 4. Build the desktop installer
+cd desktop
+npm install
+node scripts/stage.js
+npm run dist:win
+```
+
+> ⚠️ **Note:** The C++ kernel and LibTorch components are not required to evaluate the audit, replay, and governance flows. They are primarily for advanced deterministic execution and research workflows.
+
+### What to Try First
+
+- `POST /score` → submit a decision through IFAY orchestration
+- `GET /audit/<decision_id>?tenant_id=...` → inspect audit record integrity
+- `GET /replay/<decision_id>?tenant_id=...` → verify deterministic replay
+- `GET /analytics/summary?tenant_id=...` → inspect aggregate platform metrics
+
+### Related Documentation
+
+- [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) — complete endpoint reference
+- [api_endpoints/README.md](api_endpoints/README.md) — endpoint summary tables
+- [scripts/README.md](scripts/README.md) — runtime service contract (`/health`, `/infer`)
+- [integration_pattern/README.md](integration_pattern/README.md) — end-to-end Python integration example
+- [desktop/README.md](desktop/README.md) — desktop build and packaging notes
 
 ---
 
@@ -209,51 +278,9 @@ Typical response fields:
 }
 ```
 
-### Quick Start
+### API Quick Start
 
-```bash
-# 1. Health check
-curl http://127.0.0.1:8090/health
-
-# 2. Discover connector templates (external runtimes)
-curl "http://127.0.0.1:8090/connectors/templates"
-
-# 3. Register your model runtime
-curl -X POST http://127.0.0.1:8090/models/register \
-  -H "Content-Type: application/json" \
-  -d '{
-        "tenant_id": "clinic_ai",
-        "model_name": "TorchXrayVision Real Runtime",
-        "execution_mode": "external",
-        "runtime_target": "fastapi_transformers",
-        "external_endpoint": "http://127.0.0.1:9001/infer",
-        "connector_template_id": "generic_fastapi_http",
-        "connector_config": {
-            "timeout_ms": 30000
-        },
-        "replay_policy": "replayable",
-        "rollout_stage": "full_cutover",
-        "canary_percentage": 0,
-        "rollback_enabled": true
-  }'
-
-# 4. Score an inference request
-curl -X POST http://127.0.0.1:8090/score \
-  -H "Content-Type: application/json" \
-  -d '{
-        "tenant_id": "clinic_ai",
-        "model_id": "<model_id returned by /models/register>",
-        "inputs": {
-            "image_path": "C:/path/to/chest_xray.png"
-        }
-  }'
-
-# 5. Verify audit records (desktop reads from the same store)
-curl "http://127.0.0.1:8090/decisions?tenant_id=clinic_ai"
-curl "http://127.0.0.1:8090/audit/chain?tenant_id=clinic_ai"
-curl "http://127.0.0.1:8090/audit/<decision_id>?tenant_id=clinic_ai"
-curl "http://127.0.0.1:8090/replay/<decision_id>?tenant_id=clinic_ai"
-```
+> **See:** [api_quickstart/README.md](api_quickstart/README.md)
 
 ### Alternative: Ingest pre-computed decisions from arbitrary model stacks
 
@@ -285,93 +312,13 @@ curl -X POST http://127.0.0.1:8090/decisions/ingest \
 
 ### Endpoint Summary
 
-#### Core
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/health` | Service health and current view mode |
-| POST | `/score` | Submit input for model inference |
-| GET | `/decisions?tenant_id=ID` | List scored decisions |
-| GET | `/replay/{id}?tenant_id=ID` | Replay a decision deterministically |
-| GET | `/audit/{id}?tenant_id=ID` | Verify a single decision's integrity |
-| GET | `/audit/chain?tenant_id=ID` | Full hash-chained audit log |
 
-#### Model Management
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/models/register` | Register a model + runtime endpoint |
-| GET | `/models?tenant_id=ID` | List registered models |
-| GET | `/models/{id}/versions?tenant_id=ID` | Model version history |
-| PATCH | `/models/{id}/rollout` | Update rollout stage (shadow → canary → full) |
-
-#### Connectors
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/connectors/templates` | Available connector templates |
-| POST | `/connectors/validate` | Validate connector configuration |
-| POST | `/connectors/test` | Live health + inference test |
-| GET | `/connectors/profiles?tenant_id=ID` | Registered connector profiles |
-
-#### Clinical Outcomes & Governance
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/outcomes/ingest` | Ingest clinical outcome for a decision |
-| POST | `/interventions/ingest` | Record clinician intervention |
-| POST | `/governance/access/evaluate` | Evaluate access policy |
-| GET | `/governance/reproducibility?tenant_id=ID` | Reproducibility manifest |
-
-#### Analytics
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/metrics/snapshots/compute` | Compute metric snapshot |
-| POST | `/analytics/phase3/compute` | Compute performance and fairness trend snapshot |
-| POST | `/analytics/phase4/compute` | Compute operational impact and intervention snapshot |
-| POST | `/analytics/phase6/stress/compute` | Compute robustness and stress simulation snapshot |
-| GET | `/dashboard/summary?tenant_id=ID` | Dashboard summary statistics |
-
-> Note: endpoint path names retain `phase3`, `phase4`, and `phase6/stress` for backward compatibility, but they map to analytics domains (trend, operational impact, and stress robustness). Their results are surfaced in the desktop **Analytics** page.
+> **See:** [api_endpoints/README.md](api_endpoints/README.md)
 
 ### Integration Pattern
 
-```python
-import requests
-
-# 1) Register model once
-registration = requests.post("http://127.0.0.1:8090/models/register", json={
-    "tenant_id": "clinic_ai",
-    "model_name": "arbitrary_model_runtime",
-    "execution_mode": "external",
-    "runtime_target": "fastapi_transformers",
-    "external_endpoint": "http://127.0.0.1:9001/infer",
-    "connector_template_id": "generic_fastapi_http",
-    "connector_config": {"timeout_ms": 30000},
-    "replay_policy": "replayable",
-    "rollout_stage": "full_cutover",
-}).json()
-
-model_id = registration["model_id"]
-
-# 2) Score through IFAY
-decision = requests.post("http://127.0.0.1:8090/score", json={
-    "tenant_id": "clinic_ai",
-    "model_id": model_id,
-    "inputs": {
-        "image_path": "C:/path/to/chest_xray.png"
-    }
-}).json()
-
-decision_id = decision["decision_id"]
-
-# 3) Audit + replay lookups (desktop reads these same records)
-audit = requests.get(f"http://127.0.0.1:8090/audit/{decision_id}", params={"tenant_id": "clinic_ai"}).json()
-replay = requests.get(f"http://127.0.0.1:8090/replay/{decision_id}", params={"tenant_id": "clinic_ai"}).json()
-
-print(decision_id, audit["integrity"]["snapshot_ok"], replay["deterministic_match"])
-```
+> **See:** [integration_pattern/README.md](integration_pattern/README.md)
 
 ---
 
@@ -432,6 +379,14 @@ flowchart LR
             SC2["clinicalbert_runtime_service.py"]
         end
 
+        subgraph DOCS["Documentation READMEs"]
+            DO1["kernel_operations/README.md"]
+            DO2["scripts/README.md"]
+            DO3["api_endpoints/README.md"]
+            DO4["integration_pattern/README.md"]
+            DO5["api_quickstart/README.md"]
+        end
+
         TESTS["tests/"]
     end
 
@@ -441,39 +396,8 @@ flowchart LR
     SCRIPTS -.->|"model runtimes"| PLAT
 ```
 
----
 
-## Building from Source
 
-### Prerequisites
-
-- **Rust** toolchain (stable)
-- **Node.js** ≥ 18
-- **CMake** ≥ 3.16
-- **Python** ≥ 3.10 (for model runtime services)
-- **LibTorch** (C++ PyTorch distribution)
-
-### Build
-
-```bash
-# 1. Build the C++ kernel FFI library
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-
-# 2. Build the Rust platform binary
-cd kernel_rust
-cargo build --release --bin ifay_platform
-
-# 3. Build the Next.js dashboard
-cd kernel_rust/src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
-npm install && npx next build
-
-# 4. Build the desktop installer
-cd desktop
-npm install
-node scripts/stage.js
-npm run dist:win
-```
 
 ---
 
