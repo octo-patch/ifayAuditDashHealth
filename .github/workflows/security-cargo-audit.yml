@@ -25,7 +25,7 @@ jobs:
         working-directory: kernel_rust
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Rust dependency audit (RustSec)
         uses: actions-rust-lang/audit@v1
