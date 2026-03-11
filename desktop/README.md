@@ -1,5 +1,7 @@
 # Htas Platform — Desktop Application
 
+> **You need this if:** you want to visually inspect every AI decision, replay exactly how it was computed, and verify the audit chain — without writing code or parsing log files.
+
 Packaged desktop application for the Htas Clinical AI Governance & Replay Platform.
 
 This guide covers both:
@@ -76,15 +78,31 @@ writes records to storage. Those records then appear in the desktop UI immediate
 3. Send API requests (`/models/register`, `/score`, or `/decisions/ingest`).
 4. Observe desktop pages update in sequence: **Models → Decisions → Replay → Audit**.
 
-## Page Guide
+## Dashboard Pages
 
-| Page | What it means |
-|------|----------------|
-| **Models** | Runtime registration status and health metadata |
-| **Decisions** | New decision records produced by API requests |
-| **Replay** | Deterministic replay details for a selected decision |
-| **Audit Export / Chain** | Integrity status and hash-linked audit lineage |
-| **Analytics** | Aggregate platform behavior, drift, and stress indicators |
+| Page | URL Route | What You See | Actions | Backend Endpoint |
+|------|-----------|--------------|---------|------------------|
+| **Dashboard** | `/` | Summary cards: total models, decisions, pending reviews | — | `GET /health`, `GET /decisions` |
+| **Models** | `/models` | Registered models, versions, connector health | Register, rollout, version history | `GET /models`, `POST /models/register` |
+| **Decisions** | `/decisions` | Decision list with scores, timestamps, model IDs | Click to expand details → artifacts, inputs, outputs | `GET /decisions`, `GET /decisions/{id}` |
+| **Decision Details** | `/decisions/{id}` | Full decision payload: inputs, outputs, kernel ops, global op | Download artifacts | `GET /decisions/{id}/artifacts` |
+| **Replay** | `/replay/{id}` | Deterministic replay trace: container states, temporal events | Re-inference, reasoning walkthrough | `GET /replay/{id}`, `POST /replay/{id}/reinference` |
+| **Audit Export** | `/audit` | Hash-chained audit log with integrity verification | Export chain, verify hashes | `GET /audit/chain`, `GET /audit/{id}` |
+| **Analytics** | `/analytics` | Drift metrics, rolling accuracy, stress indicators | Phase 3/4/6 views | `GET /analytics/phase3`, `GET /analytics/phase4` |
+| **Integrations** | `/integrations` | Connector profiles, runtime templates, test results | Validate and test connectors | `GET /connectors/profiles`, `POST /connectors/test` |
+| **Hidden Panels** | `/hidden-panels` | Dev/internal views toggled by view mode | Toggle view mode (dev ↔ safe) | `GET /config/view-mode` |
+
+### Navigation Flow
+
+```
+Launch Desktop
+  └── Dashboard (summary overview)
+        ├── Models → register model → score → ...
+        ├── Decisions → click row → Decision Details → Replay
+        ├── Audit Export → verify chain integrity
+        ├── Analytics → view drift / stress
+        └── Hidden Panels (dev mode only)
+```
 
 ## UI Screenshots
 
@@ -312,6 +330,21 @@ The desktop build now enforces concrete security controls:
 - Desktop is a trusted client shell, not the final trust boundary.
 - Governance/compliance enforcement remains server-side in the Rust platform.
 - Use signed installers for production rollout to avoid SmartScreen distrust and tamper risk.
+
+## Integrity vs Confidentiality
+
+Integrity checks and confidentiality controls are different in this platform:
+
+- **Integrity (tamper evidence):**
+  - SHA-256 is used to verify staged desktop artifacts against `integrity-manifest.json` at startup.
+  - Audit events are hash-chained (`payload_hash`, `prev_hash`, `event_hash`) so post-hoc tampering is detectable.
+
+- **Confidentiality (data secrecy):**
+  - Hashing alone does **not** hide logs or payloads.
+  - Core decision/audit records are persisted as JSONL for replay/audit workflows.
+  - Desktop secrets in `secure_store.v1.json` use OS-backed encryption (`safeStorage`).
+
+If you need stronger privacy in production, combine Safe view redaction, strict access controls, encrypted storage, and TLS in transit.
 
 ## Sandbox vs Production
 

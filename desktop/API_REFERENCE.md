@@ -86,8 +86,16 @@ curl -X POST http://127.0.0.1:8090/score \
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/replay/{id}?tenant=clinic_ai` | Replay a decision — re-execute and compare |
+| GET | `/replay/{id}/reasoning?tenant=clinic_ai` | Reasoning trace for a replayed decision |
+| POST | `/replay/{id}/reinference` | Re-run inference for an existing decision |
 | GET | `/audit/{id}?tenant=clinic_ai` | Audit a decision — hash verification, tamper check |
 | GET | `/audit/chain?tenant=clinic_ai` | Full audit chain integrity check |
+
+### Reasoning Pipelines
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/reasoning/pipelines/run` | Execute a reasoning pipeline |
 
 ### Model Management
 
@@ -148,6 +156,23 @@ curl -X POST http://127.0.0.1:8090/score \
 | POST | `/governance/retention/compute` | Compute data retention policy |
 | GET | `/governance/retention?tenant=clinic_ai` | List retention records |
 | GET | `/governance/reproducibility?tenant=clinic_ai` | Reproducibility manifest |
+
+### Hidden Panels
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/hidden-panels?tenant=clinic_ai` | List hidden panels (dev mode) |
+| POST | `/hidden-panels` | Create a hidden panel |
+| PATCH | `/hidden-panels/{panel_id}` | Update a hidden panel |
+| DELETE | `/hidden-panels/{panel_id}` | Delete a hidden panel |
+
+### Algebraic & Diagnostics
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health/algebraic` | Algebraic kernel health check |
+| GET | `/algebraic-laws/{opcode}` | Retrieve algebraic law for a given opcode |
+| GET | `/files/serve?path=...` | Serve a local file by path (image/artifact serving) |
 
 ### Dashboard
 

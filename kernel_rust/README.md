@@ -37,6 +37,59 @@ It is **not** a hardware/OS kernel. It is a deterministic orchestration runtime 
 - `observability` — counters, events, timings.
 - `control_plane` — status + panel APIs + aggregate snapshot.
 
+### Subsystem Quick Reference
+
+| Subsystem | One-liner | Key types |
+|-----------|-----------|-----------|
+| **core** | Boots kernel, runs programs, checkpoints/restarts | `KernelCore`, `KernelCoreConfig` |
+| **compiler** | Converts `Program` → per-container `CompiledTrace` plans | `CompiledTrace`, `PlanOperation` |
+| **abi** | FFI bridge to C++ `ifay.cpp` for container transitions | `TransitionApi`, `operation_contract_ok` |
+| **memory** | Hot/warm/cold tiered event storage + virtual address space | `TemporalMemorySpace`, `VirtualMemoryManager` |
+| **storage** | Append-only cold log, compaction, cursor checkpoints | `StorageEngine`, checkpoint/compaction APIs |
+| **views** | Materialized projections (temporal, causal, relational) rebuilt incrementally | `ViewEngine`, `apply_event(s)` |
+| **numeric** | Arbitrary-precision rational/decimal math, matrix ops | `NumericEngine`, `ExactRational`, `Decimal` |
+| **process** | Virtual PID lifecycle: Ready → Running → Blocked → Exited | `ProcessManager` |
+| **scheduler** | Priority + round-robin dispatch for virtual processes | `Scheduler` |
+| **security** | Capability-gated policy; deny-by-default for host ops | `SecurityManager` |
+| **syscalls** | Policy check → dispatch → audit; error taxonomy | `SyscallMediator` |
+| **host** | Windows process interaction with allowlists and audit | `HostBackend`, policy profiles |
+| **observability** | Runtime counters, timing histograms, event emission | `ObservabilityEngine` |
+| **control_plane** | Aggregate status panels, diff snapshots, runbook thresholds | `ControlPlane`, panel APIs |
+
+### Execution Flow Diagram
+
+```
+Client Request (POST /score)
+  │
+  ▼
+PlatformState (ifay_platform)
+  │  tenant isolation, model lookup, input canonicalization
+  ▼
+KernelCore::run_program(trace_id, program, dynamic_ctx)
+  │
+  ├── compiler.lower() → CompiledTrace (per-container plans)
+  │     └── PlanOperation { op_code, param, container_id }
+  │
+  ├── ABI contract check (operation_contract_ok per op)
+  │
+  ├── ABI execution (ifay_ffi C++ bridge)
+  │     └── container_timestep → new container states
+  │
+  ├── TemporalEvent emission → memory tiers (hot → warm → cold)
+  │
+  ├── ViewEngine::apply_events (incremental, not full rebuild)
+  │
+  └── Observability counters updated
+  │
+  ▼
+PlatformState
+  │  write DecisionRecord + audit chain hash
+  ▼
+Response { decision_id, score, trace_id, integrity }
+```
+
+> For kernel operations and audit system internals, see [kernel_operations/README.md](src/bin/ifay_platform/../../../kernel_operations/README.md) if available, or the desktop documentation at [desktop/README.md](../../desktop/README.md).
+
 ---
 
 ## 3) Runtime Dataflow (Execution Path)

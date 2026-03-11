@@ -36,6 +36,7 @@ use models::{
     Phase4OperationalQuery, Phase4OperationalResponse,
     Phase6StressQuery, Phase6StressResponse,
     ReproducibilityQuery, ReproducibilityResponse,
+    RunReasoningPipelineRequest, ReasoningPipelineRunResponse, AlgebraicLawResponse,
     ScoreRequest, ScoreResponse, TenantQuery, UpdateRolloutRequest, UpdateRolloutResponse,
     UpdateHiddenPanelRequest, UpdateHiddenPanelResponse,
     UpdateViewModeRequest, ViewMode, ViewModeConfigResponse, ViewModeEventsQuery,
@@ -43,6 +44,8 @@ use models::{
     ViewModeEventsResponse,
 };
 use platform_state::PlatformState;
+use serde_json::Value;
+use std::collections::HashMap;
 use std::env;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -51,6 +54,8 @@ use std::sync::Arc;
 #[derive(Clone)]
 struct AppState {
     platform: Arc<PlatformState>,
+    hypercoder_base: String,
+    http_client: reqwest::Client,
 }
 
 #[tokio::main]
@@ -92,6 +97,8 @@ async fn main() {
 
     let app_state = AppState {
         platform: Arc::new(platform),
+        hypercoder_base: env::var("HYPERCODER_BASE_URL").unwrap_or_else(|_| "http://127.0.0.1:8181".to_string()),
+        http_client: reqwest::Client::new(),
     };
 
     let app = Router::new()
@@ -133,10 +140,15 @@ async fn main() {
             get(get_decision_artifact),
         )
         .route("/replay/{decision_id}", get(replay))
+        .route("/replay/{decision_id}/reasoning", get(replay_reasoning))
+        .route("/reasoning/pipelines/run", post(run_reasoning_pipeline))
         .route("/replay/{decision_id}/reinference", post(reinference))
+        .route("/health/algebraic", get(health_algebraic))
+        .route("/algebraic-laws/{opcode}", get(get_algebraic_law))
         .route("/audit/{decision_id}", get(audit))
         .route("/audit/chain", get(audit_chain))
         .route("/files/serve", get(serve_local_file))
+        .route("/hypercoder/{*path}", get(proxy_hypercoder_get).post(proxy_hypercoder_post))
         .layer(
             CorsLayer::new()
                 .allow_origin(Any)
@@ -561,6 +573,41 @@ async fn replay(
     }
 }
 
+async fn replay_reasoning(
+    State(state): State<AppState>,
+    Path(decision_id): Path<String>,
+    Query(query): Query<TenantQuery>,
+) -> Response {
+    match state.platform.replay_reasoning(&query.tenant_id, &decision_id) {
+        Ok(response) => ok_json(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn run_reasoning_pipeline(
+    State(state): State<AppState>,
+    Json(request): Json<RunReasoningPipelineRequest>,
+) -> Response {
+    match state.platform.run_reasoning_pipeline(request) {
+        Ok(response) => ok_json::<ReasoningPipelineRunResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::BAD_REQUEST, error).into_response(),
+    }
+}
+
+async fn health_algebraic(State(state): State<AppState>) -> Response {
+    ok_json(state.platform.algebraic_health()).into_response()
+}
+
+async fn get_algebraic_law(
+    State(state): State<AppState>,
+    Path(opcode): Path<u16>,
+) -> Response {
+    match state.platform.algebraic_law(opcode) {
+        Ok(response) => ok_json::<AlgebraicLawResponse>(response).into_response(),
+        Err(error) => err_json(StatusCode::NOT_FOUND, error).into_response(),
+    }
+}
+
 async fn reinference(
     State(state): State<AppState>,
     Path(decision_id): Path<String>,
@@ -638,4 +685,50 @@ async fn serve_local_file(Query(query): Query<ServeFileQuery>) -> Response {
     };
 
     (StatusCode::OK, [(CONTENT_TYPE, mime_type)], bytes).into_response()
+}
+
+async fn proxy_hypercoder_get(
+    State(state): State<AppState>,
+    Path(path): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    let base = format!("{}/{}", state.hypercoder_base.trim_end_matches('/'), path.trim_start_matches('/'));
+    let mut url = match reqwest::Url::parse(&base) {
+        Ok(u) => u,
+        Err(error) => {
+            return err_json(StatusCode::BAD_REQUEST, format!("invalid proxy URL: {error}")).into_response();
+        }
+    };
+    {
+        let mut pairs = url.query_pairs_mut();
+        for (k, v) in query {
+            pairs.append_pair(&k, &v);
+        }
+    }
+
+    match state.http_client.get(url).send().await {
+        Ok(resp) => {
+            let status = resp.status();
+            let text = resp.text().await.unwrap_or_default();
+            (StatusCode::from_u16(status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY), text).into_response()
+        }
+        Err(error) => err_json(StatusCode::BAD_GATEWAY, format!("hypercoder proxy GET failed: {error}")).into_response(),
+    }
+}
+
+async fn proxy_hypercoder_post(
+    State(state): State<AppState>,
+    Path(path): Path<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let url = format!("{}/{}", state.hypercoder_base.trim_end_matches('/'), path.trim_start_matches('/'));
+
+    match state.http_client.post(&url).json(&body).send().await {
+        Ok(resp) => {
+            let status = resp.status();
+            let text = resp.text().await.unwrap_or_default();
+            (StatusCode::from_u16(status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY), text).into_response()
+        }
+        Err(error) => err_json(StatusCode::BAD_GATEWAY, format!("hypercoder proxy POST failed: {error}")).into_response(),
+    }
 }

@@ -27,6 +27,7 @@ use crate::models::{
     Phase3AnalyticsQuery, Phase3AnalyticsResponse, Phase3AnalyticsSnapshotRecord,
     Phase6StressQuery, Phase6StressResponse, Phase6StressSnapshotRecord,
     RegisterModelRequest, RegisterModelResponse, RenderedOutputMetrics, ReplayPolicy,
+    RunReasoningPipelineRequest, ReasoningPipelineRunResponse, AlgebraicLawResponse,
     ReproducibilityManifest, ReproducibilityQuery, ReproducibilityResponse,
     ReplayResponse, RolloutPolicy, RolloutStage, RuntimeEvidence, RuntimeRoute, RuntimeTarget,
     ReinferenceReplayResponse, ReinferenceFieldDrift, ReinferenceTimelineStep,
@@ -42,6 +43,9 @@ use crate::storage::{append_json_line, ensure_tenant_paths, read_json_lines};
 use base64::Engine as _;
 use ifay_kernel::kernel::compiler::{BasicBlock, Instruction, Program};
 use ifay_kernel::kernel::core::{GlobalOperator, KernelCore, KernelCoreConfig, RuntimeProfile};
+use ifay_kernel::kernel::reasoning::pipeline::{PipelineConfig as KernelPipelineConfig, ReasoningPipeline, RunReasoningRequest};
+use ifay_kernel::kernel::reasoning::replay::ReasoningReplayResponse;
+use ifay_kernel::kernel::reasoning::ReasoningOrchestrator;
 use parking_lot::{Mutex, RwLock};
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
@@ -123,6 +127,7 @@ pub struct PlatformState {
     view_mode_updated_at_ms: Arc<RwLock<u64>>,
     tenant_kernels: Arc<RwLock<HashMap<String, Arc<TenantKernel>>>>,
     runtime_circuit_breakers: Arc<Mutex<HashMap<String, CircuitBreakerState>>>,
+    reasoning: Arc<ReasoningOrchestrator>,
 }
 
 #[derive(Clone)]
@@ -139,6 +144,8 @@ impl PlatformState {
         view_mode: ViewMode,
     ) -> Result<Self, String> {
         fs::create_dir_all(&base_dir).map_err(|e| format!("failed to create base dir: {e}"))?;
+        let csv = locate_algebraic_csv(&base_dir);
+        let reasoning = ReasoningOrchestrator::new(&csv)?;
         Ok(Self {
             base_dir,
             runtime_profile,
@@ -147,6 +154,7 @@ impl PlatformState {
             view_mode_updated_at_ms: Arc::new(RwLock::new(now_ms())),
             tenant_kernels: Arc::new(RwLock::new(HashMap::new())),
             runtime_circuit_breakers: Arc::new(Mutex::new(HashMap::new())),
+            reasoning: Arc::new(reasoning),
         })
     }
 
@@ -659,6 +667,23 @@ impl PlatformState {
             kernel_event_count,
             runtime_evidence: runtime_output.evidence.clone(),
             provenance: provenance.clone(),
+            synthesis_provenance: Some(crate::models::SynthesisProvenance {
+                model_id: model.model_id.clone(),
+                model_version: request
+                    .synthesis_model_version
+                    .clone()
+                    .unwrap_or_else(|| "unknown".to_string()),
+                prompt_template_hash: request
+                    .prompt_template_hash
+                    .clone()
+                    .unwrap_or_else(|| "unknown".to_string()),
+                grounding_refs: request.grounding_refs.clone().unwrap_or_default(),
+                pipeline_stage: "code_synthesis".to_string(),
+                container_state_before: request.stage_state_before.unwrap_or(state),
+                container_state_after: request.stage_state_after.unwrap_or(state),
+                decision_record_id: decision_id.clone(),
+                model_pick_audit_sequence: request.model_pick_audit_sequence,
+            }),
             clinical_context,
             compliance: compliance.clone(),
             created_at_ms: now_ms(),
@@ -787,6 +812,107 @@ impl PlatformState {
                 projection_applied: false,
                 redacted_fields: Vec::new(),
             },
+        })
+    }
+
+    pub fn run_reasoning_pipeline(
+        &self,
+        request: RunReasoningPipelineRequest,
+    ) -> Result<ReasoningPipelineRunResponse, String> {
+        if request.tenant_id.trim().is_empty() {
+            return Err("tenant_id cannot be empty".to_string());
+        }
+        if request.decision_id.trim().is_empty() {
+            return Err("decision_id cannot be empty".to_string());
+        }
+        if request.prompt.trim().is_empty() {
+            return Err("prompt cannot be empty".to_string());
+        }
+
+        let tenant_paths = ensure_tenant_paths(&self.base_dir, &request.tenant_id)?;
+        let tenant_kernel = self.tenant_kernel(&request.tenant_id)?;
+        let _score_guard = tenant_kernel.score_lock.lock();
+
+        let run_request = RunReasoningRequest {
+            tenant_id: request.tenant_id.clone(),
+            decision_id: request.decision_id.clone(),
+            prompt: request.prompt,
+            spec_refs: request.spec_refs,
+            config: KernelPipelineConfig {
+                language: request.language.unwrap_or_else(|| "typescript".to_string()),
+                model_id: request.model_id.unwrap_or_else(|| "unknown".to_string()),
+                model_version: request.model_version.unwrap_or_else(|| "unknown".to_string()),
+                prompt_template: request
+                    .prompt_template
+                    .unwrap_or_else(|| "ifay_reasoning_default_v1".to_string()),
+                strategy: "deterministic_stage_chain".to_string(),
+            },
+            model_pick_audit_sequence: request.model_pick_audit_sequence,
+        };
+
+        let pipeline = self.reasoning.run_pipeline(&tenant_kernel.kernel, run_request)?;
+        append_json_line(&tenant_paths.reasoning_pipelines_file, &pipeline)?;
+        self.append_audit_chain_event(
+            &pipeline.tenant_id,
+            "reasoning_pipeline_run",
+            Some(&pipeline.decision_id),
+            &json!({
+                "transition_count": pipeline.transitions.len(),
+                "initial_state": pipeline.initial_state,
+                "final_state": pipeline.final_state,
+            }),
+        )?;
+
+        Ok(ReasoningPipelineRunResponse {
+            tenant_id: pipeline.tenant_id,
+            decision_id: pipeline.decision_id,
+            transition_count: pipeline.transitions.len(),
+            initial_state: pipeline.initial_state,
+            final_state: pipeline.final_state,
+            has_synthesis_artifact: pipeline.synthesis_artifact.is_some(),
+        })
+    }
+
+    pub fn replay_reasoning(
+        &self,
+        tenant_id: &str,
+        decision_id: &str,
+    ) -> Result<ReasoningReplayResponse, String> {
+        let tenant_paths = ensure_tenant_paths(&self.base_dir, tenant_id)?;
+        let mut pipelines = read_json_lines::<ReasoningPipeline>(&tenant_paths.reasoning_pipelines_file)?;
+        pipelines.sort_by(|a, b| b.created_at_ms.cmp(&a.created_at_ms));
+        let pipeline = pipelines
+            .into_iter()
+            .find(|p| p.decision_id == decision_id)
+            .ok_or_else(|| format!("reasoning pipeline not found for decision_id={decision_id}"))?;
+
+        Ok(self.reasoning.replay_pipeline(&pipeline))
+    }
+
+    pub fn algebraic_health(&self) -> serde_json::Value {
+        let health = self.reasoning.algebraic_health();
+        json!({
+            "loaded": health.loaded,
+            "opcode_count": health.opcode_count,
+            "closure_ratio": health.closure_ratio,
+            "associative_ratio": health.associative_ratio,
+            "invertible_ratio": health.invertible_ratio,
+        })
+    }
+
+    pub fn algebraic_law(&self, opcode: u16) -> Result<AlgebraicLawResponse, String> {
+        let law = self
+            .reasoning
+            .algebraic_law(opcode)
+            .ok_or_else(|| format!("algebraic law not found for opcode={opcode}"))?;
+
+        Ok(AlgebraicLawResponse {
+            opcode: law.opcode,
+            closure: law.closure,
+            commutative: law.commutative,
+            associative: law.associative,
+            identity: law.identity,
+            invertible: law.invertible,
         })
     }
 
@@ -1833,6 +1959,7 @@ impl PlatformState {
             output_modality,
             runtime_evidence: decision.runtime_evidence,
             provenance: decision.provenance,
+            synthesis_provenance: decision.synthesis_provenance.clone(),
             clinical_context: decision.clinical_context,
             compliance: decision.compliance,
             replay_payload,
@@ -2073,6 +2200,7 @@ impl PlatformState {
             kernel_event_count: 0,
             runtime_evidence,
             provenance,
+            synthesis_provenance: None,
             clinical_context: ClinicalContext::default(),
             compliance,
             created_at_ms: now_ms(),
@@ -3635,6 +3763,25 @@ fn now_ms() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+fn locate_algebraic_csv(base_dir: &Path) -> PathBuf {
+    let candidates = [
+        PathBuf::from("outputs/algebraic_laws_matrix.csv"),
+        PathBuf::from("../outputs/algebraic_laws_matrix.csv"),
+        base_dir.join("../../outputs/algebraic_laws_matrix.csv"),
+        base_dir.join("../../../outputs/algebraic_laws_matrix.csv"),
+        base_dir.join("../outputs/algebraic_laws_matrix.csv"),
+        base_dir.join("outputs/algebraic_laws_matrix.csv"),
+    ];
+
+    for candidate in candidates {
+        if candidate.exists() {
+            return candidate;
+        }
+    }
+
+    PathBuf::from("outputs/algebraic_laws_matrix.csv")
 }
 
 fn normalize_model_ids(values: Vec<String>) -> Vec<String> {

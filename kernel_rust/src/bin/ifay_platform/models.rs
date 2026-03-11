@@ -374,10 +374,26 @@ pub struct DecisionRecord {
     #[serde(default)]
     pub provenance: ProvenanceContext,
     #[serde(default)]
+    pub synthesis_provenance: Option<SynthesisProvenance>,
+    #[serde(default)]
     pub clinical_context: ClinicalContext,
     #[serde(default)]
     pub compliance: ComplianceContext,
     pub created_at_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SynthesisProvenance {
+    pub model_id: String,
+    pub model_version: String,
+    pub prompt_template_hash: String,
+    #[serde(default)]
+    pub grounding_refs: Vec<Value>,
+    pub pipeline_stage: String,
+    pub container_state_before: u8,
+    pub container_state_after: u8,
+    pub decision_record_id: String,
+    pub model_pick_audit_sequence: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -603,6 +619,12 @@ pub struct ScoreRequest {
     pub shift_k: Option<u8>,
     pub global_op: Option<u8>,
     pub global_param: Option<u8>,
+    pub synthesis_model_version: Option<String>,
+    pub prompt_template_hash: Option<String>,
+    pub grounding_refs: Option<Vec<Value>>,
+    pub stage_state_before: Option<u8>,
+    pub stage_state_after: Option<u8>,
+    pub model_pick_audit_sequence: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1176,10 +1198,46 @@ pub struct RawJsonPayload {
     pub output_modality: ModalityEnvelope,
     pub runtime_evidence: RuntimeEvidence,
     pub provenance: ProvenanceContext,
+    #[serde(default)]
+    pub synthesis_provenance: Option<SynthesisProvenance>,
     pub clinical_context: ClinicalContext,
     pub compliance: ComplianceContext,
     pub replay_payload: ReplayResponse,
     pub audit_payload: AuditResponse,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RunReasoningPipelineRequest {
+    pub tenant_id: String,
+    pub decision_id: String,
+    pub prompt: String,
+    #[serde(default)]
+    pub spec_refs: Vec<String>,
+    pub language: Option<String>,
+    pub model_id: Option<String>,
+    pub model_version: Option<String>,
+    pub prompt_template: Option<String>,
+    pub model_pick_audit_sequence: Option<u64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ReasoningPipelineRunResponse {
+    pub tenant_id: String,
+    pub decision_id: String,
+    pub transition_count: usize,
+    pub initial_state: u8,
+    pub final_state: u8,
+    pub has_synthesis_artifact: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AlgebraicLawResponse {
+    pub opcode: u16,
+    pub closure: Option<bool>,
+    pub commutative: Option<bool>,
+    pub associative: Option<bool>,
+    pub identity: Option<bool>,
+    pub invertible: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize)]

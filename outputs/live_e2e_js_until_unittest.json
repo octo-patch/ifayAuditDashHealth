@@ -1,0 +1,121 @@
+﻿{
+    "tenant_id":  "live-e2e",
+    "artifact_set_id":  "live-e2e-js-1772730195289",
+    "decision_id":  "live-js-1772730195289",
+    "language":  "javascript",
+    "stage_models_used":  {
+                              "web_summary":  "openrouter/auto",
+                              "unit_tests":  "openrouter/auto",
+                              "spec_synthesis":  "openrouter/auto",
+                              "keyword_extraction":  "openrouter/auto",
+                              "code_generation":  "openrouter/auto"
+                          },
+    "keywords":  [
+                     "API Gateway",
+                     "Asynchronous I/O",
+                     "Chaos Engineering",
+                     "Circuit Breaker",
+                     "Compensating Transactions",
+                     "Connection Pooling",
+                     "Consumer-Driven Contract Testing",
+                     "Dead Letter Queue",
+                     "Directed Acyclic Graph",
+                     "Distributed Cache",
+                     "Distributed Tracing",
+                     "Event Sourcing",
+                     "Event-Driven Architecture",
+                     "Exponential Backoff",
+                     "Idempotency Keys",
+                     "Integration Testing",
+                     "JWT Validation",
+                     "Kubernetes Deployment",
+                     "Load Testing",
+                     "Microservices Topology",
+                     "Mutual TLS",
+                     "Order Orchestration Service",
+                     "Prometheus Metrics",
+                     "Rate Limiting",
+                     "Relational Database"
+                 ],
+    "keyword_chunks_count":  1,
+    "keyword_source_files":  0,
+    "keyword_fallback_used":  false,
+    "keyword_model_error":  null,
+    "page_links":  [
+
+                   ],
+    "summary_text":  "Prompt focus: Build a resilient order orchestration service with auth validation, idempotency, downstream payment/inventory/shipping calls, event logging, retries, and observability.\nKeywords: API Gateway, Asynchronous I/O, Chaos Engineering, Circuit Breaker, Compensating Transactions, Connection Pooling\nGrounding: no external pages fetched",
+    "requirements_text":  "FR-001: Parse and normalize user prompt domain terms (API Gateway, Asynchronous I/O, Chaos Engineering, Circuit Breaker, Compensating Transactions).\nFR-002: Produce deterministic javascript output from normalized summary.\nNFR-001: Maintain reproducible output for same prompt and inputs.\nNFR-002: Emit basic validation feedback for generated code.",
+    "normalized_sections_detected":  [
+
+                                     ],
+    "module_manifest_json":  "",
+    "generation_layers":  [
+
+                          ],
+    "decomposition_retry_used":  false,
+    "decomposition_validation_errors":  [
+
+                                        ],
+    "execution_mode":  "sandbox",
+    "execution_adapter":  "javascript/node",
+    "execution_stdout":  "javascript smoke test passed\n",
+    "execution_stderr":  null,
+    "execution_exit_code":  0,
+    "entrypoint_file_path":  null,
+    "entrypoint_code":  null,
+    "cascade_triggered":  false,
+    "cascade_impacted_module_ids":  [
+
+                                    ],
+    "generated_code":  "const DOMAIN_TERMS = [\n    \u0027API Gateway\u0027,\n    \u0027Asynchronous I/O\u0027,\n    \u0027Chaos Engineering\u0027,\n    \u0027Circuit Breaker\u0027,\n    \u0027Compensating Transactions\u0027,\n    \u0027Connection Pooling\u0027\n];\n\n/**\n * Parses and normalizes domain terms from a given user prompt.\n * @param {string} prompt - The user prompt text.\n * @returns {string[]} A deterministic, sorted array of normalized domain terms found in the prompt.\n */\nfunction parseAndNormalizeTerms(prompt) {\n    if (!prompt || typeof prompt !== \u0027string\u0027) {\n        return [];\n    }\n\n    const normalizedTerms = [];\n    const lowerCasePrompt = prompt.toLowerCase();\n\n    for (const term of DOMAIN_TERMS) {\n        if (lowerCasePrompt.includes(term.toLowerCase())) {\n            normalizedTerms.push(term);\n        }\n    }\n\n    return normalizedTerms.sort();\n}\n\n/**\n * Produces deterministic javascript output from a normalized summary.\n * @param {Object} summary - The normalized summary object.\n * @param {string} summary.prompt - The original user prompt.\n * @param {string[]} summary.terms - The normalized domain terms.\n * @returns {string} Deterministic generated JavaScript code for the orchestration service.\n */\nfunction generateJavascriptOutput(summary) {\n    const termsComment = summary.terms \u0026\u0026 summary.terms.length \u003e 0 \n        ? `// Integrated Domain Terms: ${summary.terms.join(\u0027, \u0027)}` \n        : \u0027// No specific domain terms integrated.\u0027;\n\n    return `\n/**\n * Auto-generated Resilient Order Orchestration Service\n * ${termsComment}\n */\n\nclass OrderOrchestrator {\n    constructor(apiGateway, circuitBreaker, logger) {\n        this.apiGateway = apiGateway;\n        this.circuitBreaker = circuitBreaker;\n        this.logger = logger;\n        this.idempotencyStore = new Set();\n    }\n\n    async processOrder(orderRequest) {\n        this.logger.info(\u0027Starting order processing\u0027, { orderId: orderRequest.id });\n\n        // Auth validation\n        if (!this.validateAuth(orderRequest.token)) {\n            this.logger.error(\u0027Auth validation failed\u0027, { orderId: orderRequest.id });\n            throw new Error(\u0027Unauthorized\u0027);\n        }\n\n        // Idempotency check\n        if (this.idempotencyStore.has(orderRequest.id)) {\n            this.logger.info(\u0027Order already processed (Idempotent return)\u0027, { orderId: orderRequest.id });\n            return { status: \u0027ALREADY_PROCESSED\u0027, orderId: orderRequest.id };\n        }\n\n        try {\n            // Asynchronous I/O \u0026 Circuit Breaker for downstream calls\n            await this.executeWithRetryAndCircuitBreaker(() =\u003e this.callPaymentService(orderRequest));\n            await this.executeWithRetryAndCircuitBreaker(() =\u003e this.callInventoryService(orderRequest));\n            await this.executeWithRetryAndCircuitBreaker(() =\u003e this.callShippingService(orderRequest));\n\n            this.idempotencyStore.add(orderRequest.id);\n            this.logger.info(\u0027Order processed successfully\u0027, { orderId: orderRequest.id });\n            \n            return { status: \u0027SUCCESS\u0027, orderId: orderRequest.id };\n        } catch (error) {\n            this.logger.error(\u0027Order processing failed, initiating compensating transactions\u0027, { \n                orderId: orderRequest.id, \n                error: error.message \n            });\n            await this.compensate(orderRequest);\n            throw new Error(\u0027Order processing failed\u0027);\n        }\n    }\n\n    validateAuth(token) {\n        // Basic deterministic auth validation\n        return typeof token === \u0027string\u0027 \u0026\u0026 token.length \u003e 0;\n    }\n\n    async executeWithRetryAndCircuitBreaker(operation, retries = 3) {\n        for (let attempt = 1; attempt \u003c= retries; attempt++) {\n            try {\n                return await this.circuitBreaker.execute(operation);\n            } catch (error) {\n                if (attempt === retries) throw error;\n                this.logger.warn(\\`Operation failed, retrying (\\${attempt}/\\${retries})\\`);\n            }\n        }\n    }\n\n    async callPaymentService(order) {\n        this.logger.info(\u0027Calling downstream Payment service\u0027);\n        return Promise.resolve({ success: true });\n    }\n\n    async callInventoryService(order) {\n        this.logger.info(\u0027Calling downstream Inventory service\u0027);\n        return Promise.resolve({ success: true });\n    }\n\n    async callShippingService(order) {\n        this.logger.info(\u0027Calling downstream Shipping service\u0027);\n        return Promise.resolve({ success: true });\n    }\n\n    async compensate(order) {\n        // Compensating Transactions\n        this.logger.info(\u0027Compensating transactions executed for order\u0027, { orderId: order.id });\n        return Promise.resolve({ compensated: true });\n    }\n}\n\nmodule.exports = OrderOrchestrator;\n`.trim();\n}\n\n/**\n * Emits basic validation feedback for the generated code.\n * @param {string} code - The generated JavaScript source code.\n * @returns {Object} Validation feedback containing isValid boolean, errors, and warnings.\n */\nfunction validateGeneratedCode(code) {\n    const feedback = {\n        isValid: true,\n        errors: [],\n        warnings: []\n    };\n\n    if (!code || typeof code !== \u0027string\u0027) {\n        feedback.isValid = false;\n        feedback.errors.push(\u0027Generated code must be a non-empty string.\u0027);\n        return feedback;\n    }\n\n    const requiredElements = [\n        \u0027class OrderOrchestrator\u0027,\n        \u0027processOrder\u0027,\n        \u0027validateAuth\u0027,\n        \u0027compensate\u0027,\n        \u0027idempotencyStore\u0027\n    ];\n\n    for (const element of requiredElements) {\n        if (!code.includes(element)) {\n            feedback.isValid = false;\n            feedback.errors.push(`Missing required structural element: ${element}`);\n        }\n    }\n\n    const observabilityKeywords = [\u0027logger.info\u0027, \u0027logger.error\u0027, \u0027logger.warn\u0027];\n    const hasObservability = observabilityKeywords.some(kw =\u003e code.includes(kw));\n    if (!hasObservability) {\n        feedback.warnings.push(\u0027Code lacks basic observability/logging statements.\u0027);\n    }\n\n    if (!code.includes(\u0027circuitBreaker\u0027)) {\n        feedback.warnings.push(\u0027Circuit Breaker pattern implementation is missing.\u0027);\n    }\n\n    return feedback;\n}\n\nmodule.exports = {\n    parseAndNormalizeTerms,\n    generateJavascriptOutput,\n    validateGeneratedCode\n};",
+    "test_report":  "Validation (javascript): 1/1 synthetic tests passed",
+    "replay_nodes":  [
+                         {
+                             "id":  "t0",
+                             "label":  "Prompt",
+                             "detail":  "initial intent",
+                             "state":  54
+                         },
+                         {
+                             "id":  "t1",
+                             "label":  "Req Parse",
+                             "detail":  "requirements extracted",
+                             "state":  39
+                         },
+                         {
+                             "id":  "t2",
+                             "label":  "Spec Synth",
+                             "detail":  "Prompt focus: Build a resilient order orchestrat",
+                             "state":  5
+                         },
+                         {
+                             "id":  "t3",
+                             "label":  "Edit Applied",
+                             "detail":  "model synthesis attempt",
+                             "state":  54
+                         },
+                         {
+                             "id":  "t4",
+                             "label":  "Code Regen",
+                             "detail":  "6154 chars",
+                             "state":  114
+                         },
+                         {
+                             "id":  "t5",
+                             "label":  "Validation",
+                             "detail":  "Validation (javascript): 1/1 synthetic tests passed",
+                             "state":  39
+                         }
+                     ],
+    "provenance":  {
+                       "decision_id":  "live-js-1772730195289",
+                       "model_id":  "openrouter/auto",
+                       "model_tier":  "low",
+                       "model_version":  "openrouter-live-or-fallback",
+                       "prompt_template_hash":  "19e037c49435551e9ab0962c4407d3f6f7f9806f3d2aced512ab0999d50aec44",
+                       "container_state_before":  54,
+                       "container_state_after":  114,
+                       "model_pick_audit_sequence":  null
+                   }
+}

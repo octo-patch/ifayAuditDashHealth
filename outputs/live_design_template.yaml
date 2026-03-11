@@ -1,0 +1,108 @@
+﻿Design:
+  Overview: "Resilient order orchestration service implementing Saga pattern in event-driven architecture for handling order creation with auth validation, idempotency, downstream payment/inventory/shipping calls, event logging, retries via circuit breakers, and observability through distributed tracing."
+  ArchitectureStyle: "Event-Driven Architecture with Saga Orchestration using centralized OrderOrchestrator for coordinating distributed transactions across payment, inventory, and shipping services."
+  KeyPatterns:
+    - "Saga Orchestration: Central orchestrator manages workflow steps and compensating transactions[1][2]."
+    - "Circuit Breaker: Prevents cascading failures on downstream service calls[2]."
+    - "Idempotency: Handled via unique order IDs and event deduplication."
+    - "CQRS/Event Sourcing: Separate command (orchestration) and query models with event persistence[3][7]."
+  Components:
+    API Gateway:
+      Description: "Entry point with auth validation (JWT/OAuth) and idempotency key checking."
+      Responsibilities:
+        - "Validate authentication and authorization."
+        - "Check idempotency via cached order states."
+        - "Route to OrderOrchestrator."
+    OrderOrchestrator:
+      Description: "Central Saga orchestrator using Kafka event broker for coordination."
+      Technology: "Spring Boot / Quarkus with Kafka Streams or Apache Camel."
+      Responsibilities:
+        - "Receive CreateOrder command."
+        - "Orchestrate Saga steps: payment â inventory â shipping."
+        - "Emit compensating events on failures."
+        - "Circuit breakers per downstream service."
+    EventBroker:
+      Description: "Apache Kafka cluster with topics for commands/events."
+      Topics:
+        - "orders: OrderCreated, OrderUpdated."
+        - "payments: ProcessPaymentCmd, PaymentCompleted/Failed."
+        - "inventory: ReserveStockCmd, StockReserved/OutOfStock."
+        - "shipping: ScheduleDeliveryCmd, DeliveryScheduled/Failed."
+    DownstreamServices:
+      PaymentService:
+        Description: "Handles payment processing with external gateway integration."
+        Resilience: "Circuit breaker + retries with exponential backoff."
+      InventoryService:
+        Description: "Manages stock reservation and allocation."
+        Resilience: "Circuit breaker + idempotent operations."
+      ShippingService:
+        Description: "Schedules delivery and logistics."
+        Resilience: "Circuit breaker + dead letter queue for failures."
+    Observability:
+      Description: "Distributed tracing, metrics, and logging."
+      Tools:
+        - "OpenTelemetry/Jaeger for tracing across services."
+        - "Prometheus/Grafana for metrics (SLA, error rates)."
+        - "ELK stack for structured event logging."
+    Persistence:
+      Description: "Event store for Saga state and audit trail."
+      Technology: "PostgreSQL for Saga state + Kafka for event log."
+  DataFlow: |
+    ```mermaid
+    sequenceDiagram
+        participant Client
+        participant API_GW as API Gateway
+        participant Orchestrator as OrderOrchestrator
+        participant Kafka as Event Broker
+        participant Payment
+        participant Inventory
+        participant Shipping
+        participant Tracing as Observability
+        
+        Client->>API_GW: POST /orders {orderId, idempotencyKey}
+        Note over API_GW: Auth + Idempotency Check
+        API_GW->>Orchestrator: CreateOrderCmd
+        Orchestrator->>Tracing: Span(order-orchestration)
+        Orchestrator->>Kafka: OrderCreatedEvent
+        Orchestrator->>Kafka: ProcessPaymentCmd
+        Kafka->>Payment: ProcessPaymentCmd
+        alt Payment Success
+            Payment->>Kafka: PaymentCompleted
+        else Payment Failure
+            Payment->>Kafka: PaymentFailed
+            Orchestrator->>Kafka: CancelOrderCmd (Compensating)
+            Orchestrator->>Client: 200 {orderId, status: failed}
+            return
+        end
+        Kafka->>Orchestrator: PaymentCompleted
+        Orchestrator->>Kafka: ReserveStockCmd
+        Kafka->>Inventory: ReserveStockCmd
+        alt Stock Available
+            Inventory->>Kafka: StockReserved
+        else Out of Stock
+            Inventory->>Kafka: OutOfStock
+            Orchestrator->>Kafka: RefundPaymentCmd
+            return
+        end
+        Kafka->>Orchestrator: StockReserved
+        Orchestrator->>Kafka: ScheduleDeliveryCmd
+        Kafka->>Shipping: ScheduleDeliveryCmd
+        Shipping->>Kafka: DeliveryScheduled
+        Kafka->>Orchestrator: DeliveryScheduled
+        Orchestrator->>Client: 200 {orderId, status: completed}
+        Note over Orchestrator,Kafka: Circuit Breakers on all downstream calls<br/>Dead Letter Queue for unhandled failures
+    ```
+  NonFunctionalRequirements:
+    Scalability: "Horizontal scaling of orchestrator instances with Kafka consumer groups[1]."
+    Resilience: "Circuit breaker states: ClosedâOpenâHalf-Open. Saga compensating transactions[2][1]."
+    Performance: "Async event processing, <200ms P99 orchestration latency."
+    Security: "mTLS between services, encrypted events, RBAC on topics."
+    Monitoring: "99.9% SLA, alerts on circuit breaker trips and Saga failures."
+  Deployment:
+    Platform: "Kubernetes on OpenShift/AWS EKS."
+    Infrastructure: "Kafka on Confluent Cloud, managed databases."
+    CI/CD: "GitOps with ArgoCD."
+  RisksMitigations:
+    - "Orchestrator bottleneck: Partition Kafka topics by orderId, scale consumer groups[2]."
+    - "Event ordering: Use Kafka ordering guarantees + Saga versioning."
+    - "Data consistency: Eventual consistency with Saga compensation."

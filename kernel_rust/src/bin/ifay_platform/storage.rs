@@ -20,6 +20,7 @@ pub struct TenantPaths {
     pub connector_profiles_file: PathBuf,
     pub decision_artifacts_dir: PathBuf,
     pub kernel_storage_dir: PathBuf,
+    pub reasoning_pipelines_file: PathBuf,
 }
 
 pub fn sanitize_tenant_id(raw: &str) -> Result<String, String> {
@@ -56,6 +57,7 @@ pub fn ensure_tenant_paths(base_dir: &Path, tenant_id: &str) -> Result<TenantPat
     let connector_profiles_file = root.join("connector_profiles.jsonl");
     let decision_artifacts_dir = root.join("decision_artifacts");
     let kernel_storage_dir = root.join("kernel_runtime");
+    let reasoning_pipelines_file = root.join("reasoning_pipelines.jsonl");
 
     fs::create_dir_all(&models_dir).map_err(|e| format!("failed to create models dir: {e}"))?;
     fs::create_dir_all(&kernel_storage_dir)
@@ -140,6 +142,13 @@ pub fn ensure_tenant_paths(base_dir: &Path, tenant_id: &str) -> Result<TenantPat
             .open(&connector_profiles_file)
             .map_err(|e| format!("failed to initialize connector profiles file: {e}"))?;
     }
+    if !reasoning_pipelines_file.exists() {
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&reasoning_pipelines_file)
+            .map_err(|e| format!("failed to initialize reasoning pipelines file: {e}"))?;
+    }
 
     Ok(TenantPaths {
         models_dir,
@@ -156,6 +165,7 @@ pub fn ensure_tenant_paths(base_dir: &Path, tenant_id: &str) -> Result<TenantPat
         connector_profiles_file,
         decision_artifacts_dir,
         kernel_storage_dir,
+        reasoning_pipelines_file,
     })
 }
 

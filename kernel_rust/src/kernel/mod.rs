@@ -7,6 +7,7 @@ pub mod memory;
 pub mod numeric;
 pub mod observability;
 pub mod process;
+pub mod reasoning;
 pub mod scheduler;
 pub mod security;
 pub mod storage;

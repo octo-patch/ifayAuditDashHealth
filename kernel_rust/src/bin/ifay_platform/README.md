@@ -1,5 +1,7 @@
 # IFAY Developer Platform (on top of Kernel Runtime)
 
+> **Audience:** backend developers who need to understand platform internals — how scoring, audit, and replay work under the hood, and how data flows from API request to tenant-scoped storage.
+
 This platform is a synchronous scoring service built directly on top of `ifay_kernel`.
 
 It provides:
@@ -192,6 +194,53 @@ graph TD
     E --> B
     F --> B
 ```
+
+### Internal Component Interaction
+
+```
+PlatformState (in-memory)
+  ├── Model Registry  ←→  storage::registry_file  (JSONL)
+  ├── Decision Store   ←→  storage::decisions_file (JSONL)
+  ├── Audit Chain      ←→  storage::audit_chain_file (JSONL)
+  ├── Hashing module   ←  SHA-256 for model_id + audit hashes
+  └── Tenant Kernel Manager
+        └── per-tenant KernelCore instance
+              ├── run_program()     → container timestep execution
+              └── control_plane()   → replay_window() for event retrieval
+```
+
+### Audit Chain Construction
+
+Every scoring or ingest operation appends an audit event to the tenant's `audit_chain.jsonl`:
+
+1. Compute `payload_hash = SHA-256(canonical JSON of the decision record)`.
+2. Read `prev_hash` from the last entry in the chain (or `GENESIS` for the first).
+3. Compute `event_hash = SHA-256(sequence_number || prev_hash || payload_hash)`.
+4. Append `{ sequence, event_hash, prev_hash, payload_hash, timestamp }` to the chain file.
+
+This produces a hash-linked append-only log. Any insertion, deletion, or modification of earlier entries invalidates all subsequent hashes — detectable by `GET /audit/chain`.
+
+### Storage Layout (TenantPaths)
+
+All tenant data lives under `runtime_data/platform/tenants/<tenant_id>/`:
+
+| Path | Format | Content |
+|------|--------|---------|
+| `model_registry.jsonl` | JSONL | Registered models, connector config, mapping profiles |
+| `decisions.jsonl` | JSONL | Every decision record (inputs, outputs, kernel ops, scores) |
+| `audit_chain.jsonl` | JSONL | Hash-chained audit events |
+| `outcomes.jsonl` | JSONL | Ingested clinical outcomes |
+| `interventions.jsonl` | JSONL | Ingested interventions |
+| `metric_snapshots.jsonl` | JSONL | Computed metric snapshots |
+| `phase3_analytics.jsonl` | JSONL | Phase 3 rolling analytics |
+| `phase4_operational.jsonl` | JSONL | Phase 4 operational analytics |
+| `governance_retention.jsonl` | JSONL | Retention policy computations |
+| `phase6_stress.jsonl` | JSONL | Phase 6 stress test results |
+| `connector_profiles.jsonl` | JSONL | Connector validation/test results |
+| `reasoning_pipelines.jsonl` | JSONL | Reasoning pipeline definitions |
+| `models/` | Binary | Immutable model snapshots (`<model_hash>.bin`) |
+| `decision_artifacts/` | Mixed | Per-decision artifact files |
+| `kernel_runtime/` | Internal | Per-tenant KernelCore storage (temporal events, cold log) |
 
 ## 3) Data and integrity model
 

@@ -222,3 +222,58 @@ note_text = inputs.get("note_text")  # → tokenize → masked LM forward pass
 ```
 
 Both scripts also expose `GET /health` for connector validation. TorchXrayVision additionally exposes `POST /dataset/download` to fetch the Kaggle COVID-19 Radiography Dataset for testing.
+
+---
+
+## Testing Your Runtime Locally
+
+Before registering with IFAY, validate your service independently:
+
+```bash
+# 1. Start your runtime
+python my_runtime_service.py
+
+# 2. Health check
+curl http://127.0.0.1:9003/health
+# → {"status": "ok", "service": "my-runtime"}
+
+# 3. Send a test inference (mimics what IFAY will send)
+curl -X POST http://127.0.0.1:9003/infer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "test",
+    "model_id": "test-model",
+    "model_hash": "abc123",
+    "trace_id": 1,
+    "request_hash": "def456",
+    "runtime_target": "my_runtime",
+    "inputs": {"image_path": "C:/path/to/test.png"},
+    "canonical_inputs": "{\"image_path\":\"C:/path/to/test.png\"}"
+  }'
+# → should return JSON with at least a "score" field
+
+# 4. Use IFAY connector test to validate end-to-end
+curl -X POST http://127.0.0.1:8090/connectors/test \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "test",
+    "external_endpoint": "http://127.0.0.1:9003/infer",
+    "runtime_target": "my_runtime",
+    "connector_template_id": "generic_fastapi_http",
+    "connector_config": {"timeout_ms": 30000}
+  }'
+```
+
+---
+
+## Common Issues
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| IFAY returns `connection refused` on `/score` | Runtime service not running or wrong port | Start your service and verify `curl http://127.0.0.1:<port>/health` |
+| IFAY returns `timeout` on `/score` | Inference takes longer than `timeout_ms` | Increase `timeout_ms` in `connector_config` during `/models/register` |
+| Missing `score` field in response | Runtime returns JSON without a `score` key | Ensure your `/infer` response includes `"score": <float>` at the top level |
+| `422 Unprocessable Entity` from runtime | Request body doesn't match Pydantic model | Use the `RuntimeInferRequest` schema exactly; check for missing required fields |
+| `output_fingerprint` is `null` in audit | Runtime doesn't compute fingerprint | Add `hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()` |
+| Desktop shows decision but no outputs | Runtime returned `score` but no `predictions` | Add `predictions` dict to response; not required by IFAY but needed for rich display |
+| `/connectors/test` health check fails | `/health` endpoint missing or returns non-200 | Add `GET /health` returning `{"status": "ok"}` |

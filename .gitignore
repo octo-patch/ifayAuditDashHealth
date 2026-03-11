@@ -7,6 +7,10 @@ target/
 **/target/
 kernel_rust/target/
 
+# Hypercoder — excluded from this repo (HTAS audit system only)
+hypercoder/
+runtime_data/hypercoder/
+
 # ML/model artifacts (prevent accidental oversized commits)
 pytorch_model.bin
 *.pt
