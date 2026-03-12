@@ -1,58 +1,57 @@
-# IFAY — Ifa Algebraic Kernel & Health Temporal Audit System
+# IFAY — Know exactly what your AI decided, why, and prove it later.
 
-Every AI decision in a clinical setting needs a tamper-proof record: what model ran, what it scored, whether the result is replayable, and who acted on it. IFAY is the system that creates those records.
+**An open-source audit platform for AI in healthcare.**  
+Wrap any ML model with tamper-proof decision logs, one-click replay, and a visual dashboard — so you can answer regulators, clinicians, and patients with evidence, not guesswork.
 
-> **If you deploy AI in healthcare and need audit-proof, deterministically replayable decision logs — this is the platform that produces them.**
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-htas.runable.site-0ea5e9?style=for-the-badge)](https://htas.runable.site/)  [![GitHub Release](https://img.shields.io/github/v/release/fikayoAy/ifayAuditDashHealth?style=for-the-badge)](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0)
+
+[![HTAS Dashboard Preview](ifay_platform/Dashboard.png)](https://htas.runable.site/)
+
+---
+
+## Real-World Use Cases
+
+### A hospital deploys a chest X-ray AI
+A radiologist flags a suspicious result from six months ago. With IFAY, the compliance team pulls the exact decision record — the model version, the input image hash, the confidence score — and replays the inference to confirm the output matches. No ambiguity, no "we think this is what happened."
+
+### A compliance officer prepares for a regulatory audit
+The officer needs to prove that no AI output was altered after the fact. IFAY's hash-chained audit trail lets them export a cryptographically verifiable log: if a single record was tampered with, the chain breaks and the system flags it automatically.
+
+### An ML team rolls out a new model version
+Before switching to v2, the team replays 500 historical cases through the new model and compares results side-by-side with v1. Every replay is logged, so the decision to upgrade is itself auditable.
+
+### A multi-site health network needs separation
+Each clinic's AI decisions must stay isolated — different models, different audit trails, different access controls. IFAY's tenant system keeps everything scoped by default: Clinic A never sees Clinic B's records.
 
 ---
 
 ## What You Get
 
-| Capability | What it means |
+| Capability | In plain terms |
 |------------|---------------|
-| **Tamper-evident audit chain** | Every decision is SHA-256 hash-chained. Post-hoc modification is detectable. |
-| **Deterministic replay** | Re-execute any past decision and verify the output matches exactly. |
-| **Model-agnostic scoring** | Register any external model runtime (PyTorch, ONNX, vLLM, TorchServe, etc.) — IFAY wraps it with audit and governance. |
-| **Tenant isolation** | Each tenant gets scoped storage, kernel instances, and audit chains. |
-| **Desktop audit viewer** | Electron app with built-in dashboard — browse decisions, replay traces, inspect audit chains, view analytics. |
+| **Tamper-proof audit trail** | If anyone changes a past record, the system detects it automatically. |
+| **One-click replay** | Re-run any past AI decision and verify the result matches exactly. |
+| **Works with any model** | PyTorch, ONNX, TorchServe, vLLM — IFAY wraps your existing model, no rewrite needed. |
+| **Built-in tenant isolation** | Each organization or clinic gets its own walled-off space. |
+| **Visual dashboard** | Browse decisions, replay traces, and export audit logs from a desktop app. |
 
 ---
 
 ## See It Working
 
-### Dashboard
+Browse the dashboard, or [try the live version](https://htas.runable.site/).
 
-![Dashboard](ifay_platform/Dashboard.png)
-
-### Models Registry
-
-![Models](ifay_platform/models.png)
-
-### Decision Records
-
-![Decisions](ifay_platform/Decision.png)
-
-### Decision Detail (Inputs, Outputs, Integrity)
-
-![Decision Details](ifay_platform/decision-details.png)
-
-### Deterministic Replay
-
-![Replay](ifay_platform/replay.png)
-
-### Hash-Chained Audit Export
-
-![Audit Export](ifay_platform/aduit%20export.png)
-
-### Hidden Control Panel
-
-![Hidden Panel](ifay_platform/hidden-panel.png)
+| | |
+|---|---|
+| ![Dashboard overview](ifay_platform/Dashboard.png) **Dashboard** — see all activity at a glance | ![Models registry](ifay_platform/models.png) **Models** — registered models, versions, and health |
+| ![Decision records](ifay_platform/Decision.png) **Decisions** — every AI call with full metadata | ![Decision detail](ifay_platform/decision-details.png) **Decision Detail** — inputs, outputs, and integrity proof |
+| ![Replay view](ifay_platform/replay.png) **Replay** — re-execute and compare past decisions | ![Audit export](ifay_platform/aduit%20export.png) **Audit Export** — hash-chained, verifiable logs |
 
 ---
 
-## Quick Start (5 Minutes)
+## Quick Start
 
-### 1) Launch the platform
+**You need:** [Rust](https://rustup.rs/) (stable). That's it.
 
 ```bash
 git clone https://github.com/fikayoAy/ifayAuditDashHealth
@@ -60,103 +59,31 @@ cd ifayAuditDashHealth/kernel_rust
 cargo run --release --bin ifay_platform
 ```
 
-**Requirement:** Rust (stable). No other dependencies needed for the API-only path.
+Open **http://127.0.0.1:8090/health** in your browser — you should see `{"status":"ok"}`.
 
-### 2) Verify health
+From here you can register a model, score a request, and replay a decision. The full walkthrough with curl commands is in [api_quickstart/README.md](api_quickstart/README.md).
 
-```bash
-curl http://127.0.0.1:8090/health
-```
-
-Expected response:
-
-```json
-{ "status": "ok" }
-```
-
-### 3) Register a model runtime
-
-```bash
-curl -X POST http://127.0.0.1:8090/models/register \
-    -H "Content-Type: application/json" \
-    -d '{
-        "tenant_id": "clinic_ai",
-        "model_name": "TorchXrayVision Real Runtime",
-        "execution_mode": "external",
-        "runtime_target": "fastapi_transformers",
-        "external_endpoint": "http://127.0.0.1:9001/infer",
-        "connector_template_id": "generic_fastapi_http",
-        "connector_config": {"timeout_ms": 30000},
-        "replay_policy": "replayable",
-        "rollout_stage": "full_cutover"
-    }'
-```
-
-### 4) Score a request
-
-```bash
-curl -X POST http://127.0.0.1:8090/score \
-    -H "Content-Type: application/json" \
-    -d '{
-        "tenant_id": "clinic_ai",
-        "model_id": "<model_id from step 3>",
-        "inputs": {"image_path": "C:/path/to/chest_xray.png"}
-    }'
-```
-
-### 5) Verify audit + replay
-
-```bash
-# List all decisions
-curl "http://127.0.0.1:8090/decisions?tenant_id=clinic_ai"
-
-# Audit a specific decision (replace <decision_id>)
-curl "http://127.0.0.1:8090/audit/<decision_id>?tenant_id=clinic_ai"
-
-# Replay a decision
-curl "http://127.0.0.1:8090/replay/<decision_id>?tenant_id=clinic_ai"
-
-# View the full hash-chained audit stream
-curl "http://127.0.0.1:8090/audit/chain?tenant_id=clinic_ai"
-```
-
-For the complete curl sequence with all endpoint options, see [api_quickstart/README.md](api_quickstart/README.md).
-
-### 6) Desktop app (optional visual audit viewer)
-
-> **Download:** [GitHub Release v1.0.0](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0) — Windows installer (`.exe`), or build from source for macOS/Linux.
-
-After install:
-1. Launch the app (backend starts automatically).
-2. Send API requests as above.
-3. Open **Models → Decisions → Replay → Audit** pages to see records.
-4. Force-refresh with `Ctrl + Shift + R` if the UI looks stale.
-
-See [desktop/README.md](desktop/README.md) for full desktop usage, screenshots, and troubleshooting.
+**Want the desktop app instead?** Download the [Windows installer (v1.0.0)](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0) — launch it and everything starts automatically.
 
 ---
 
-## Documentation Map
+## Documentation
 
-| Document | Audience | What it covers |
-|----------|----------|---------------|
-| **This README** | Everyone | What IFAY is, quick start, architecture overview, theory |
-| [desktop/README.md](desktop/README.md) | App users, desktop developers | Desktop install, UI page guide, build from source, security |
-| [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) | API integrators | Complete REST endpoint reference (51 routes) |
-| [api_quickstart/README.md](api_quickstart/README.md) | New users | Step-by-step curl flow for first integration |
-| [api_endpoints/README.md](api_endpoints/README.md) | Quick reference | Endpoint summary tables by domain |
-| [integration_pattern/README.md](integration_pattern/README.md) | Python developers | End-to-end Python integration example |
-| [scripts/README.md](scripts/README.md) | Runtime authors | How to write a model runtime service for IFAY |
-| [kernel_operations/README.md](kernel_operations/README.md) | Kernel developers | Local/global operations model and audit chain flow |
-| [kernel_rust/README.md](kernel_rust/README.md) | Kernel contributors | Rust kernel runtime system design (13 subsystems) |
-| [kernel_rust/src/bin/ifay_platform/README.md](kernel_rust/src/bin/ifay_platform/README.md) | Platform developers | Platform internals, all routes, storage layout, scoring flow |
-| [kernel_rust/docs/DEPLOYMENT_PLAYBOOK.md](kernel_rust/docs/DEPLOYMENT_PLAYBOOK.md) | DevOps | Deployment procedure and profile-based config |
-| [kernel_rust/docs/ROLLBACK_RUNBOOK.md](kernel_rust/docs/ROLLBACK_RUNBOOK.md) | Incident response | Rollback procedures and forensic capture |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical reviewers | Full system architecture, data flow, storage model, security |
+| Document | What it covers |
+|----------|---------------|
+| [api_quickstart/](api_quickstart/README.md) | Step-by-step first integration (curl walkthrough) |
+| [desktop/](desktop/README.md) | Desktop app install, UI guide, troubleshooting |
+| [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) | Complete REST API reference (51 endpoints) |
+| [scripts/](scripts/README.md) | How to write a model runtime service |
+| [integration_pattern/](integration_pattern/README.md) | End-to-end Python integration example |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Full system architecture, data flow, security model |
+| [kernel_rust/](kernel_rust/README.md) | Rust kernel internals (13 subsystems) |
+| [kernel_operations/](kernel_operations/README.md) | Kernel operations model and audit chain |
 
 ---
 
-## Origins: The Ifá Divination System
+<details>
+<summary><strong>Origins: The Ifá Divination System</strong></summary>
 
 The Ifá divination system has been practised across West Africa for centuries and carried to the Americas and the Caribbean through the African diaspora, where it continues as a living tradition in cultures such as Lukumí (Cuba), Candomblé (Brazil), and Trinidad Orisha. At its core, Ifá encodes knowledge through a complex set of binary codes known as **Odù Ifá**.
 
@@ -170,19 +97,14 @@ The 16 principal Odù can each be represented as **4 × 2 binary matrices**. Whe
 | **Self-inverse** | Every Odù is its own inverse: $A \oplus A = E$ |
 | **Commutativity** | $A \oplus B = B \oplus A$ — the group is **abelian** |
 
-Because the group is abelian, its **center** encompasses the entire group, and its Cayley table is symmetric along the diagonal. The authors coined the term **"self-inversed group"** for this structure, since every element acts as its own inverse.
+IFAY extends this algebraic foundation into a deterministic kernel runtime that governs state transitions, providing the mathematical guarantees needed for auditable AI decision systems. If every operation is algebraically well-defined (closure, associativity, invertibility), then every state transition is **deterministically replayable** — which is exactly what a clinical audit system needs.
 
 > **Reference:** Olagunju, A. S., James, A. A., Adeyefa, E. O., & Joseph, F. L. (2023). Algebraic characterization of Ifa main divination codes. *Scientific African*, 20, e01729. [https://doi.org/10.1016/j.sciaf.2023.e01729](https://doi.org/10.1016/j.sciaf.2023.e01729)
 
----
+</details>
 
-## From Algebraic Structure to Kernel Runtime
-
-IFAY extends this algebraic foundation into a deterministic **kernel runtime** that governs state transitions within containers, providing the mathematical guarantees needed for auditable AI decision systems.
-
-The core insight: if every operation is algebraically well-defined (closure, associativity, invertibility), then every state transition is **deterministically replayable** — which is exactly what a clinical audit system needs.
-
-### Architecture
+<details>
+<summary><strong>Architecture</strong></summary>
 
 ```mermaid
 flowchart TB
@@ -228,8 +150,6 @@ flowchart TB
     PLATFORM --> RUNTIMES
 ```
 
-### How the Pieces Fit Together
-
 ```mermaid
 flowchart LR
     EXT["External Model Runtime"] --> SCORE["POST /score"]
@@ -238,191 +158,58 @@ flowchart LR
     REPLAY --> UI["Desktop UI"]
 ```
 
----
+For the full architecture breakdown, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Kernel Operations
+</details>
 
-You can read more about kernel operations in this documentation README:
+<details>
+<summary><strong>Build Tiers</strong></summary>
 
-> **See:** [kernel_operations/README.md](kernel_operations/README.md)
+| Tier | What you get | Command |
+|------|-------------|---------|
+| **1 — API only** (5 min) | 51 REST endpoints on port 8090 | `cd kernel_rust && cargo run --release --bin ifay_platform` |
+| **2 — Backend binary** | Standalone deployable binary | `cd kernel_rust && cargo build --release --bin ifay_platform` |
+| **3 — Full desktop** | Backend + Next.js dashboard + Electron installer | See [desktop/README.md](desktop/README.md) |
+| **4 — Developer build** | Adds C++ kernel FFI (requires CMake, LibTorch) | See [ARCHITECTURE.md](ARCHITECTURE.md) |
 
----
+</details>
 
-## HTAS Platform (Health Temporal Audit System)
-
-The **HTAS Platform** is the user-facing audit and governance layer built on top of the IFAY kernel. It is packaged as a desktop application (Electron) with an embedded Rust backend and Next.js dashboard.
-
-**The desktop is a read-only audit surface.** It does not perform inference or model registration — those are handled by external systems calling the kernel API directly.
-
-| Dashboard Page | What It Shows |
-|----------------|---------------|
-| **Models** | Registered models, versions, connector profiles, runtime health |
-| **Decisions** | Decision records with local + global operation metadata |
-| **Replay** | Full temporal replay of kernel events for any decision |
-| **Audit Export** | Hash-chained audit log with integrity verification |
-| **Analytics** | Aggregated operational metrics, drift detection, stress tests |
-| **Integrations** | Model runtime connector management |
-| **Hidden Panels** | Internal control plane for debugging and advanced ops |
-
-### Download
-
-> **Recommended (prebuilt):** [GitHub Release v1.0.0](https://github.com/fikayoAy/ifayAuditDashHealth/releases/tag/v1.0.0)
->
-> **From local source builds:** [`desktop/release/`](desktop/release/) — `Htas Platform Setup 1.0.0.exe`
-
-For desktop usage guidance (UI navigation, troubleshooting, security baseline), see [desktop/README.md](desktop/README.md).
-
----
-
-## Build Tiers
-
-Pick the tier that matches your use case:
-
-### Tier 1: API Only (5 minutes)
-
-```bash
-cd kernel_rust
-cargo run --release --bin ifay_platform
-```
-
-Requirement: Rust (stable). Gives you all 51 REST endpoints on port 8090.
-
-### Tier 2: Backend Binary
-
-```bash
-cd kernel_rust
-cargo build --release --bin ifay_platform
-```
-
-Produces a standalone binary for deployment without building the desktop.
-
-### Tier 3: Full Desktop Client
-
-Build backend + dashboard + desktop installer:
-
-```bash
-cd kernel_rust
-cargo build --release --bin ifay_platform
-
-cd src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
-npm install
-npx next build
-
-cd ../../../../../../desktop
-npm install
-node scripts/stage.js
-npm run dist:win
-```
-
-### Tier 4: Developer Source Build (C++ Kernel + FFI)
-
-Includes native C++ kernel integration for advanced deterministic execution:
-
-**Prerequisites:** Rust (stable), Node.js ≥ 18, CMake ≥ 3.16, Python ≥ 3.10, LibTorch
-
-```bash
-# 1. Build the C++ kernel FFI library
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-
-# 2. Build the Rust platform binary
-cd kernel_rust
-cargo build --release --bin ifay_platform
-
-# 3. Build the Next.js dashboard
-cd kernel_rust/src/bin/ifay_platform/free-nextjs-admin-dashboard-main/free-nextjs-admin-dashboard-main
-npm install && npx next build
-
-# 4. Build the desktop installer
-cd desktop
-npm install
-node scripts/stage.js
-npm run dist:win
-```
-
-> The C++ kernel and LibTorch components are not required to evaluate audit, replay, and governance flows.
-
-## Security & Credentials (Sandbox vs Production)
-
-Repository examples use localhost (`127.0.0.1`) for sandbox simplicity. For any public or multi-tenant deployment:
-
-- Enforce authentication and authorization for sensitive endpoints.
-- Require token-based access (for example JWT/OAuth2) with tenant-scoped claims.
-- Enable per-tenant and per-IP rate limiting.
-- Use HTTPS/TLS for all non-local traffic.
-- Restrict CORS/origins and validate tenant isolation on every request.
-- Protect audit export operations with stricter role checks and retention controls.
-
-### Automated Vulnerability Checks (GitHub)
-
-This repository now includes automated security workflows:
-
-- `.github/workflows/security-dependency-review.yml` — blocks PRs introducing high-severity vulnerable dependencies.
-- `.github/workflows/security-codeql.yml` — static analysis for Python and JavaScript/TypeScript code.
-- `.github/workflows/security-trivy.yml` — dependency and filesystem vulnerability scan with SARIF upload to the Security tab.
-- `.github/workflows/security-cargo-audit.yml` — Rust dependency audit against the RustSec advisory database.
-- `.github/dependabot.yml` — weekly dependency update PRs for Cargo, npm, and GitHub Actions.
-
-> Important: no scanner can guarantee a repository is permanently “virus free.” These controls significantly reduce risk and provide continuous visibility, but secure operation still requires code review, signed releases, and production hardening.
-
-For a deeper operational split between local and production controls, see [desktop/README.md](desktop/README.md).
-
----
-
-## Developer API
-
-The Rust backend exposes a full REST API on **`http://127.0.0.1:8090`**. External systems (EHR, PACS, CI/CD pipelines, custom tools) integrate directly against these endpoints.
-
-> Complete reference: [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md)
-
-### How Inference Works
-
-The desktop does not expose a separate `/predict` endpoint. Use one of these patterns:
-
-1. **IFAY-orchestrated inference (recommended):** call `POST /score`.
-     - IFAY reads your registered model's `external_endpoint`.
-     - IFAY calls that runtime endpoint (for example, `http://127.0.0.1:9001/infer`).
-     - IFAY stores decision, audit, and replay records that appear in desktop pages.
-
-2. **Externally computed inference:** call `POST /decisions/ingest`.
-     - Your own service performs prediction.
-     - You push `outputs` and `score` to IFAY for audit indexing.
-
-### Key Endpoint Groups
+<details>
+<summary><strong>Key Endpoint Groups</strong></summary>
 
 | Group | Endpoints | Purpose |
 |-------|-----------|---------|
-| Health & Config | `/health`, `/config/view-mode` | Liveness, view mode toggle (dev/safe) |
-| Scoring | `/score`, `/decisions/ingest` | Inference orchestration and external decision ingest |
-| Decisions | `/decisions`, `/decisions/{id}`, `/decisions/{id}/artifacts` | Browse and inspect decisions |
-| Replay | `/replay/{id}`, `/replay/{id}/reasoning`, `/replay/{id}/reinference` | Deterministic replay and re-inference |
-| Model Management | `/models/register`, `/models`, `/models/{id}/versions`, `/models/{id}/rollout` | Model registry and lifecycle |
-| Connectors | `/connectors/templates`, `/connectors/validate`, `/connectors/test`, `/connectors/profiles` | Runtime connector management |
-| Analytics | `/analytics/phase3`, `/analytics/phase4`, `/analytics/phase6/stress`, `/metrics/snapshots` | Rolling metrics, drift, stress tests |
-| Audit | `/audit/{id}`, `/audit/chain` | Per-decision audit and hash-chained stream |
-| Governance | `/governance/access/evaluate`, `/governance/retention`, `/governance/reproducibility` | Access policy, retention, reproducibility |
-| Outcomes & Interventions | `/outcomes/ingest`, `/interventions/ingest` | Clinical outcome and intervention logging |
+| Health & Config | `/health`, `/config/view-mode` | Liveness, view mode toggle |
+| Scoring | `/score`, `/decisions/ingest` | Run inference or ingest external results |
+| Decisions | `/decisions`, `/decisions/{id}` | Browse and inspect decision records |
+| Replay | `/replay/{id}`, `/replay/{id}/reasoning` | Re-execute past decisions |
+| Model Management | `/models/register`, `/models`, `/models/{id}/versions` | Model registry and lifecycle |
+| Audit | `/audit/{id}`, `/audit/chain` | Per-decision and hash-chained audit logs |
+| Governance | `/governance/access/evaluate`, `/governance/retention` | Access policy and retention controls |
+| Analytics | `/analytics/phase3`, `/analytics/phase4` | Metrics, drift detection, stress tests |
 
-For runnable curl examples, see [api_quickstart/README.md](api_quickstart/README.md).
-For a Python integration flow, see [integration_pattern/README.md](integration_pattern/README.md).
-For complete request/response schemas, see [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md).
+Full reference: [desktop/API_REFERENCE.md](desktop/API_REFERENCE.md) · Curl walkthrough: [api_quickstart/README.md](api_quickstart/README.md)
 
----
+</details>
 
-## Writing a Runtime Service
+<details>
+<summary><strong>Security</strong></summary>
 
-IFAY delegates inference to external HTTP services. The [`scripts/`](scripts/) directory contains two reference runtime implementations and full documentation on the request/response contract:
+Repository examples use `localhost` for sandbox simplicity. For production deployments, enforce token-based auth (JWT/OAuth2), HTTPS/TLS, per-tenant rate limiting, and CORS restrictions.
 
-> **Full guide:** [scripts/README.md](scripts/README.md) — request/response schema, required endpoints, Pydantic model, minimal skeleton, and how the bundled scripts handle inputs.
+This repo includes automated security workflows:
+- **Dependency review** — blocks PRs with high-severity vulnerabilities
+- **CodeQL** — static analysis for Python and JS/TS
+- **Trivy** — filesystem vulnerability scanning
+- **Cargo audit** — Rust dependency audit against RustSec
+- **Dependabot** — weekly update PRs for Cargo, npm, and GitHub Actions
 
-| Script | Model domain | Default port |
-|--------|-------------|-------------|
-| [torchxrayvision_runtime_service.py](scripts/torchxrayvision_runtime_service.py) | Chest X-ray pathology (DenseNet121) | 9001 |
-| [clinicalbert_runtime_service.py](scripts/clinicalbert_runtime_service.py) | Clinical NLP / ICD-10 (DistilBERT) | 9002 |
+See [desktop/README.md](desktop/README.md) for the full local vs. production security breakdown.
 
----
+</details>
 
-## Project Structure
+<details>
+<summary><strong>Project Structure</strong></summary>
 
 ```mermaid
 flowchart LR
@@ -430,51 +217,28 @@ flowchart LR
         direction TB
 
         subgraph CPP["C++ Kernel"]
-            CPP1["ifay.cpp\nCore state transitions & FFI bridge"]
-            CPP2["local_operations.hpp / .cpp\n160+ operation types"]
-            CPP3["attention_algebra.py\nOdù group modulation"]
-            CPP4["CMakeLists.txt"]
+            CPP1["ifay.cpp — Core state transitions & FFI"]
+            CPP2["local_operations.hpp — 160+ operation types"]
         end
 
         subgraph RUST["kernel_rust/src/kernel/"]
             RS1["core.rs — Compiler, ABI, execution loop"]
-            RS2["abi.rs — C ABI bridge to ifay_ffi"]
-            RS3["compiler.rs — Program → CompiledTrace"]
-            RS4["memory.rs — Virtual memory & temporal tiers"]
-            RS5["views.rs — Materialized views"]
-            RS6["numeric.rs — Arbitrary-precision engine"]
-            RS7["control_plane.rs — Replay window & checkpoints"]
+            RS2["memory.rs — Virtual memory & temporal tiers"]
+            RS3["control_plane.rs — Replay window & checkpoints"]
         end
 
         subgraph PLAT["kernel_rust/src/bin/ifay_platform/"]
             PL1["main.rs — Axum HTTP server & routes"]
             PL2["platform_state.rs — Scoring & audit chain"]
-            subgraph DASH["Next.js Dashboard"]
-                DA1["src/ — Read-only audit UI"]
-            end
+            DASH["Next.js Dashboard"]
         end
 
         subgraph DESK["desktop/"]
             DE1["main.js — Electron main process"]
-            DE2["preload.js — Secure context bridge"]
-            DE3["scripts/stage.js — Build staging & integrity"]
-            DE4["API_REFERENCE.md"]
+            DE2["API_REFERENCE.md"]
         end
 
-        subgraph SCRIPTS["scripts/"]
-            SC1["torchxrayvision_runtime_service.py"]
-            SC2["clinicalbert_runtime_service.py"]
-        end
-
-        subgraph DOCS["Documentation READMEs"]
-            DO1["kernel_operations/README.md"]
-            DO2["scripts/README.md"]
-            DO3["api_endpoints/README.md"]
-            DO4["integration_pattern/README.md"]
-            DO5["api_quickstart/README.md"]
-        end
-
-        TESTS["tests/"]
+        SCRIPTS["scripts/ — Model runtime services"]
     end
 
     CPP -->|"FFI"| RUST
@@ -483,8 +247,7 @@ flowchart LR
     SCRIPTS -.->|"model runtimes"| PLAT
 ```
 
-
-
+</details>
 
 ---
 

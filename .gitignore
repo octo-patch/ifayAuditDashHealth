@@ -5,7 +5,9 @@ logs/
 *.log
 target/
 **/target/
+**/target_*/
 kernel_rust/target/
+kernel_rust/target_platform/
 
 # Hypercoder — excluded from this repo (HTAS audit system only)
 hypercoder/
