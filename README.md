@@ -14,6 +14,8 @@ Wrap any ML model with tamper-proof decision logs, one-click replay, and a visua
 ### A hospital deploys a chest X-ray AI
 A radiologist flags a suspicious result from six months ago. With IFAY, the compliance team pulls the exact decision record — the model version, the input image hash, the confidence score — and replays the inference to confirm the output matches. No ambiguity, no "we think this is what happened."
 
+![Chest X-ray decision detail — input image alongside model predictions for 18 pathologies](x-ray-decisions.png)
+
 ### A compliance officer prepares for a regulatory audit
 The officer needs to prove that no AI output was altered after the fact. IFAY's hash-chained audit trail lets them export a cryptographically verifiable log: if a single record was tampered with, the chain breaks and the system flags it automatically.
 
