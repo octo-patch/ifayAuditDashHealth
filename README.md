@@ -33,7 +33,7 @@ Each clinic's AI decisions must stay isolated — different models, different au
 |------------|---------------|
 | **Tamper-proof audit trail** | If anyone changes a past record, the system detects it automatically. |
 | **One-click replay** | Re-run any past AI decision and verify the result matches exactly. |
-| **Works with any model** | PyTorch, ONNX, TorchServe, vLLM — IFAY wraps your existing model, no rewrite needed. |
+| **Works with any model** | PyTorch, ONNX, TorchServe, vLLM, MiniMax — IFAY wraps your existing model, no rewrite needed. |
 | **Built-in tenant isolation** | Each organization or clinic gets its own walled-off space. |
 | **Visual dashboard** | Browse decisions, replay traces, and export audit logs from a desktop app. |
 

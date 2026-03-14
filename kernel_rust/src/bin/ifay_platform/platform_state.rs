@@ -4050,6 +4050,7 @@ fn runtime_adapter_hint(execution_mode: &ExecutionMode, runtime_target: &Runtime
         RuntimeTarget::Tgi => "external_tgi_adapter",
         RuntimeTarget::Ollama => "external_ollama_adapter",
         RuntimeTarget::ManagedLlm => "external_managed_llm_adapter",
+        RuntimeTarget::MiniMax => "external_minimax_adapter",
         RuntimeTarget::OnnxRuntimeCpu => "external_onnx_runtime_cpu_adapter",
         RuntimeTarget::LocalMicroservice => "external_local_microservice_adapter",
         RuntimeTarget::ClassicalMlService => "external_classical_ml_adapter",
@@ -4471,6 +4472,15 @@ fn built_in_connector_templates() -> Vec<ConnectorTemplate> {
             supports_health_check: true,
             supports_infer_test: true,
         },
+        ConnectorTemplate {
+            template_id: "minimax_openai_compat".to_string(),
+            display_name: "MiniMax (OpenAI-Compatible API)".to_string(),
+            runtime_target: RuntimeTarget::MiniMax,
+            execution_mode: ExecutionMode::External,
+            required_config_fields: vec!["api_key".to_string()],
+            supports_health_check: false,
+            supports_infer_test: true,
+        },
     ]
 }
 
@@ -4577,7 +4587,7 @@ fn connector_contract_for_runtime(runtime_target: &RuntimeTarget) -> (Vec<String
     ];
 
     match runtime_target {
-        RuntimeTarget::Vllm | RuntimeTarget::Tgi | RuntimeTarget::Ollama | RuntimeTarget::ManagedLlm => (
+        RuntimeTarget::Vllm | RuntimeTarget::Tgi | RuntimeTarget::Ollama | RuntimeTarget::ManagedLlm | RuntimeTarget::MiniMax => (
             vec!["prompt".to_string()],
             vec![
                 "messages".to_string(),
@@ -4655,7 +4665,7 @@ fn suggest_mapping_profile(sample_input: &Value, runtime_target: &RuntimeTarget)
 
 fn mapping_target_candidates(runtime_target: &RuntimeTarget) -> Vec<(&'static str, Vec<&'static str>, bool)> {
     match runtime_target {
-        RuntimeTarget::Vllm | RuntimeTarget::Tgi | RuntimeTarget::Ollama | RuntimeTarget::ManagedLlm => vec![
+        RuntimeTarget::Vllm | RuntimeTarget::Tgi | RuntimeTarget::Ollama | RuntimeTarget::ManagedLlm | RuntimeTarget::MiniMax => vec![
             ("prompt", vec!["prompt", "text", "query", "message", "input_text"], true),
             ("messages", vec!["messages", "chat", "conversation", "turns"], false),
             ("system_prompt", vec!["system_prompt", "system", "instruction"], false),

@@ -26,6 +26,7 @@ export type RuntimeTarget =
   | "tgi"
   | "ollama"
   | "managed_llm"
+  | "mini_max"
   | "onnx_runtime_cpu"
   | "local_microservice"
   | "classical_ml_service";

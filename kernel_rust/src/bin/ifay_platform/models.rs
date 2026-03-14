@@ -98,6 +98,7 @@ pub enum RuntimeTarget {
     Tgi,
     Ollama,
     ManagedLlm,
+    MiniMax,
     OnnxRuntimeCpu,
     LocalMicroservice,
     ClassicalMlService,
